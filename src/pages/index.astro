@@ -9,7 +9,7 @@ const title = `${city.name} Happenings`;
 const description = `A calendar of book clubs, workshops, meetups and community events in ${city.name}.`;
 ---
 
-<Page title={title} description={description}>
+<Page title={title} description={description} actions>
   <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
     <CalendarHome
       events={snap.events}

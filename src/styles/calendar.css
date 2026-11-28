@@ -629,6 +629,16 @@ body.filter-sheet-open { overflow: hidden; }
   text-underline-offset: 2px;
 }
 
+@media (max-width: 639px) {
+  body.has-action-bar .filter-panel {
+    bottom: var(--action-bar-height);
+  }
+
+  body.has-action-bar .filter-panel__sheet {
+    padding-bottom: 1rem;
+  }
+}
+
 @media (min-width: 560px) {
   .cal-title {
     flex-direction: row;

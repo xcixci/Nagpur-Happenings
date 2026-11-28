@@ -1,6 +1,10 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from './Base.astro';
+import SiteActions from '../components/SiteActions.astro';
 import SponsorSlot from '../components/SponsorSlot.astro';
+import { blogHasFiles, publishedPosts } from '../lib/blog';
+import { archivePath } from '../lib/calendar';
 import { city } from '../lib/city';
 import { cityToday } from '../lib/format';
 import { loadSnapshot } from '../lib/snapshot';
@@ -17,14 +21,20 @@ interface Props {
   ogUrl?: string;
   noindex?: boolean;
   jsonLd?: unknown[];
+  actions?: boolean;
 }
 
+const { actions = false, ...page } = Astro.props;
 const { credit } = city.footer;
-const siteSponsor = liveSponsor(loadSnapshot().sponsors, 'site', cityToday(city.timezone));
+const today = cityToday(city.timezone);
+const snap = loadSnapshot();
+const siteSponsor = liveSponsor(snap.sponsors, 'site', today);
 const sponsorHref = `https://wa.me/${city.whatsapp_number}`;
+const pastHref = archivePath(snap.events, today);
+const blogPosts = blogHasFiles() ? publishedPosts(await getCollection('blog'), today) : [];
 ---
 
-<Base {...Astro.props}>
+<Base {...page} bodyClass={actions ? 'has-action-bar' : ''}>
   <slot name="head" slot="head" />
   <header class="border-b border-line">
     <div class="site-header__bar mx-auto flex w-full max-w-5xl items-center justify-between gap-x-4 px-4 py-3">
@@ -55,6 +65,7 @@ const sponsorHref = `https://wa.me/${city.whatsapp_number}`;
     })();
   </script>
   {siteSponsor && <SponsorSlot sponsor={siteSponsor} variant="site" />}
+  {actions && <SiteActions placement="flow" />}
   <slot />
   <footer class="mt-auto border-t border-line">
     <div class="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-8 text-moss">
@@ -64,6 +75,18 @@ const sponsorHref = `https://wa.me/${city.whatsapp_number}`;
         <a class="text-ink underline" href="/venues/">Venues</a>
         <span aria-hidden="true"> · </span>
         <a class="text-ink underline" href="/this-weekend/">This weekend</a>
+        {pastHref && (
+          <>
+            <span aria-hidden="true"> · </span>
+            <a class="text-ink underline" href={pastHref}>Past events</a>
+          </>
+        )}
+        {blogPosts.length > 0 && (
+          <>
+            <span aria-hidden="true"> · </span>
+            <a class="text-ink underline" href="/blog/">Blog</a>
+          </>
+        )}
       </p>
       {!siteSponsor && (
         <p>
@@ -75,4 +98,6 @@ const sponsorHref = `https://wa.me/${city.whatsapp_number}`;
       </p>
     </div>
   </footer>
+  {actions && <SiteActions placement="fixed" />}
+  <SiteActions placement="bubble" />
 </Base>

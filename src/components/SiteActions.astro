@@ -1,0 +1,37 @@
+---
+import { city } from '../lib/city';
+import { httpUrl } from '../lib/format';
+
+interface Props {
+  placement: 'flow' | 'fixed' | 'bubble';
+}
+
+const { placement } = Astro.props;
+const digits = city.whatsapp_number.replace(/\D/g, '');
+const message = `Hi ${city.name} Happenings! I'd like to list my event.`;
+const submitHref = digits.length >= 10 ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : '';
+const channelHref = httpUrl(city.whatsapp_channel_url);
+---
+
+{(placement === 'flow' || placement === 'fixed') && submitHref && (
+  <div class:list={['action-bar', placement === 'fixed' ? 'action-bar--fixed' : 'action-bar--flow']}>
+    <div class:list={['action-bar__inner', placement === 'flow' && 'mx-auto w-full max-w-5xl px-4 pt-3']}>
+      <a class="action-bar__btn" href={submitHref} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_click">
+        Submit an event
+      </a>
+      {channelHref && (
+        <a class="action-bar__btn" href={channelHref} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_click">
+          WhatsApp channel
+        </a>
+      )}
+    </div>
+  </div>
+)}
+
+{placement === 'bubble' && submitHref && (
+  <a class="wa-bubble" href={submitHref} target="_blank" rel="noopener noreferrer" aria-label="Share an event" data-umami-event="whatsapp_click">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+    </svg>
+  </a>
+)}

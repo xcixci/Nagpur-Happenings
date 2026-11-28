@@ -189,6 +189,16 @@ export function monthPath(ym: YearMonth): string {
   return `/calendar/${monthKey(ym.year, ym.month)}/`;
 }
 
+/** Footer archive: the latest month before this one, or the earliest month page. */
+export function archivePath(events: EventRecord[], todayIso: string): string {
+  const months = visibleMonths(events, todayIso);
+  if (months.length === 0) return '';
+  const current = todayIso.slice(0, 7);
+  const past = months.filter((ym) => monthKey(ym.year, ym.month) < current);
+  const chosen = past.length > 0 ? past[past.length - 1] : months[0];
+  return chosen ? monthPath(chosen) : '';
+}
+
 export function dayPath(iso: string): string {
   return `/calendar/${iso}/`;
 }

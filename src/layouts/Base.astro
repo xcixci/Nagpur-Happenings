@@ -13,6 +13,7 @@ interface Props {
   ogUrl?: string;
   noindex?: boolean;
   jsonLd?: unknown[];
+  bodyClass?: string;
 }
 
 const {
@@ -23,6 +24,7 @@ const {
   imageAlt = socialTitle,
   noindex = false,
   jsonLd = [],
+  bodyClass = '',
 } = Astro.props;
 const canonical = Astro.props.canonical ?? new URL(Astro.url.pathname, Astro.site).href;
 const ogUrl = Astro.props.ogUrl ?? canonical;
@@ -40,6 +42,8 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0E451C" />
     <link rel="icon" href={icon} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-maskable-512.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={`${city.name} Happenings`} />
@@ -66,7 +70,7 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
       <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id={city.umami_website_id}></script>
     )}
   </head>
-  <body class="flex min-h-screen flex-col">
+  <body class:list={['flex min-h-screen flex-col', bodyClass]}>
     <slot />
   </body>
 </html>
