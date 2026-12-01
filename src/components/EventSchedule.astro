@@ -10,9 +10,10 @@ interface Props {
   cityName: string;
   domain: string;
   timeZone: string;
+  upcomingEmpty?: string;
 }
 
-const { events, organisers, venues, cityName, domain, timeZone } = Astro.props;
+const { events, organisers, venues, cityName, domain, timeZone, upcomingEmpty = 'No upcoming events.' } = Astro.props;
 const key = (event: EventRecord) => `${event.date} ${event.start_time || '99:99'} ${event.id}`;
 const upcoming = events.filter((event) => !isPastEvent(event, timeZone)).sort((a, b) => key(a).localeCompare(key(b)));
 const past = events.filter((event) => isPastEvent(event, timeZone)).sort((a, b) => key(b).localeCompare(key(a)));
@@ -29,7 +30,7 @@ const cardProps = { organisers, venues, cityName, domain, timeZone };
         </li>
       ))}
     </ul>
-    <p class="quiet-line" data-upcoming-empty hidden={upcoming.length > 0}>No upcoming events.</p>
+    <p class="quiet-line" data-upcoming-empty hidden={upcoming.length > 0}>{upcomingEmpty}</p>
   </section>
   <section data-past-section>
     <h2 class="time-heading">Past</h2>

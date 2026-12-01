@@ -4,21 +4,26 @@ import EventCard from './EventCard.astro';
 import FilterBar from './FilterBar.astro';
 import MonthBoard from './MonthBoard.astro';
 import MonthNav from './MonthNav.astro';
+import PageBand from './PageBand.astro';
 import TimeGroups from './TimeGroups.astro';
 import { city } from '../lib/city';
 import {
   calendarEvents,
   datesFrom,
   dayNames,
+  dayPath,
   eventsOn,
   filterCategories,
+  homeDayLabel,
   monthKey,
   monthName,
   monthPath,
   neighbor,
+  nextEventDate,
   rangeLabel,
   startMonthKey,
   visibleMonths,
+  weekdayName,
   weekendRange,
   type TimedEvent,
 } from '../lib/calendar';
@@ -56,28 +61,35 @@ const weekend = weekendRange(today);
 const weekDates = datesFrom(today, datesFrom(today, '9999-12-31')[6] || today);
 const weekendDates = datesFrom(weekend.from, weekend.to);
 const cardProps = { organisers, venues, cityName: city.name, domain: city.domain, timeZone: city.timezone };
+const todayEvents = eventsOn(listed, today);
+const following = nextEventDate(listed, today);
+const nextEvents = following ? eventsOn(listed, following) : [];
+const monthTotal = start ? listed.filter((event) => event.date.startsWith(monthKey(start.year, start.month))).length : 0;
+const form = Boolean(city.organiser_form_url.trim());
+const countLabel = (count: number) => (count === 1 ? '1 event' : `${count} events`);
+const todayHeading = `${homeDayLabel(today, today)} · ${countLabel(todayEvents.length)}`;
+const nextHeading = following ? `${homeDayLabel(following, today)} · ${countLabel(nextEvents.length)}` : '';
+const seeAll = following && nextEvents.length > 1
+  ? `See all ${nextEvents.length} events on ${weekdayName(following)}`
+  : '';
+const teaser = todayEvents.length > 0;
 ---
 
 <div
-  class="calendar"
+  class="calendar flex-1"
   data-calendar
   data-home="true"
   data-timezone={city.timezone}
   data-built-today={today}
+  data-home-today={today}
   data-built-month={start ? monthKey(start.year, start.month) : ''}
   data-months={monthKeys.join(',')}
 >
-  <p class="font-serif text-lg">{city.name_local}</p>
-  <div class="cal-toolbar mt-2">
-    <h1 class="cal-title">
-      <span class="cal-title__month" data-month-name>{start ? monthName(start) : ''}</span>
-      <span class="cal-title__year" data-year-name>{start?.year}</span>
-    </h1>
-    <MonthNav prev={link(prev)} next={link(next)} />
-  </div>
-
-  <FilterBar categories={names}>
-    <div class="quick" slot="views" role="radiogroup" aria-label="Calendar view">
+  <PageBand kicker={city.name_local} title={`What's on in ${city.name}`}>
+    <p slot="sub" class="page-band__sub">
+      <span data-band-count>{countLabel(monthTotal)}</span> in <span data-band-month>{start ? monthName(start) : ''}</span> · <span data-band-today>{todayEvents.length}</span> today
+    </p>
+    <div class="quick" role="radiogroup" aria-label="Calendar view">
       <input class="sr-only" type="radio" name="cal-view" id="cal-view-today" />
       <label class="quick__btn" for="cal-view-today">Today</label>
       <input class="sr-only" type="radio" name="cal-view" id="cal-view-weekend" />
@@ -87,32 +99,63 @@ const cardProps = { organisers, venues, cityName: city.name, domain: city.domain
       <input class="sr-only" type="radio" name="cal-view" id="cal-view-month" checked />
       <label class="quick__btn" for="cal-view-month">Month</label>
     </div>
-  </FilterBar>
+  </PageBand>
 
-  <div class="cal-view cal-view-today" data-view data-view-today data-empty-scope="for today">
-    <p class="view-range" data-range>{rangeLabel(today, today)}</p>
-    <div data-view-body>
-      <TimeGroups events={eventsOn(listed, today)} {...cardProps} />
-    </div>
-    <p class="quiet-line" data-view-empty hidden={eventsOn(listed, today).length > 0}>Nothing listed for today yet.</p>
-  </div>
-
-  <div
-    class="cal-view cal-view-weekend"
-    data-view
-    data-view-weekend
-    data-empty-scope="for this weekend"
-    data-span-days={weekend.from === weekend.to ? undefined : ''}
-  >
-    <p class="view-range" data-range>{rangeLabel(weekend.from, weekend.to)}</p>
-    <p class="scope-links"><a href="/this-weekend/">See this weekend</a></p>
-    {weekend.from === weekend.to ? (
-      <div data-view-body>
-        <TimeGroups events={eventsOn(listed, weekend.from)} {...cardProps} />
+  <div class="mx-auto w-full max-w-5xl px-4 py-6">
+    <div class="cal-view cal-view-month">
+      <div class="cal-toolbar">
+        <h2 class="home-month-title">
+          <span data-month-name>{start ? monthName(start) : ''}</span>
+          <span data-year-name>{start?.year}</span>
+        </h2>
+        <MonthNav prev={link(prev)} next={link(next)} />
       </div>
-    ) : (
+    </div>
+
+    <FilterBar categories={names} />
+
+    <div class="cal-view cal-view-today" data-view data-view-today data-empty-scope="for today">
+      <p class="view-range" data-range>{rangeLabel(today, today)}</p>
+      <div data-view-body>
+        <TimeGroups events={todayEvents} {...cardProps} />
+      </div>
+      <p class="quiet-line" data-view-empty hidden={todayEvents.length > 0}>Nothing listed for today yet.</p>
+    </div>
+
+    <div
+      class="cal-view cal-view-weekend"
+      data-view
+      data-view-weekend
+      data-empty-scope="for this weekend"
+      data-span-days={weekend.from === weekend.to ? undefined : ''}
+    >
+      <p class="view-range" data-range>{rangeLabel(weekend.from, weekend.to)}</p>
+      <p class="scope-links"><a href="/this-weekend/">See this weekend</a></p>
+      {weekend.from === weekend.to ? (
+        <div data-view-body>
+          <TimeGroups events={eventsOn(listed, weekend.from)} {...cardProps} />
+        </div>
+      ) : (
+        <ol class="agenda-days" data-view-body>
+          {weekendDates.map((date) => (
+            <AgendaDay
+              date={date}
+              names={dayNames(days, date)}
+              events={eventsOn(listed, date)}
+              today={today}
+              kind="week"
+              {...cardProps}
+            />
+          ))}
+        </ol>
+      )}
+      <p class="quiet-line" data-view-empty hidden>Nothing listed for this weekend yet.</p>
+    </div>
+
+    <div class="cal-view cal-view-week" data-view data-view-week data-span-days data-empty-scope="for the next 7 days">
+      <p class="view-range" data-range>{rangeLabel(weekDates[0] || today, weekDates[weekDates.length - 1] || today)}</p>
       <ol class="agenda-days" data-view-body>
-        {weekendDates.map((date) => (
+        {weekDates.map((date) => (
           <AgendaDay
             date={date}
             names={dayNames(days, date)}
@@ -123,39 +166,79 @@ const cardProps = { organisers, venues, cityName: city.name, domain: city.domain
           />
         ))}
       </ol>
-    )}
-    <p class="quiet-line" data-view-empty hidden>Nothing listed for this weekend yet.</p>
-  </div>
+      <p class="quiet-line" data-view-empty hidden>Nothing listed for the next 7 days yet.</p>
+    </div>
 
-  <div class="cal-view cal-view-week" data-view data-view-week data-span-days data-empty-scope="for the next 7 days">
-    <p class="view-range" data-range>{rangeLabel(weekDates[0] || today, weekDates[weekDates.length - 1] || today)}</p>
-    <ol class="agenda-days" data-view-body>
-      {weekDates.map((date) => (
-        <AgendaDay
-          date={date}
-          names={dayNames(days, date)}
-          events={eventsOn(listed, date)}
-          today={today}
-          kind="week"
-          {...cardProps}
-        />
-      ))}
-    </ol>
-    <p class="quiet-line" data-view-empty hidden>Nothing listed for the next 7 days yet.</p>
-  </div>
-
-  <div class="cal-view cal-view-month">
-    {months.map((ym) => (
-      <MonthBoard
-        year={ym.year}
-        month={ym.month}
-        events={listed}
-        days={days}
-        today={today}
-        hidden={monthKey(ym.year, ym.month) !== startKey}
-        {...cardProps}
-      />
-    ))}
+    <div class="cal-view cal-view-month">
+      <div class="home-month">
+        <div>
+          {months.map((ym) => (
+            <MonthBoard
+              year={ym.year}
+              month={ym.month}
+              events={listed}
+              days={days}
+              today={today}
+              hidden={monthKey(ym.year, ym.month) !== startKey}
+              home
+              {...cardProps}
+            />
+          ))}
+          <div class="home-follow" data-home-follow hidden={start ? !today.startsWith(monthKey(start.year, start.month)) : false}>
+            <p class="home-empty" data-today-empty hidden={todayEvents.length > 0}>Nothing listed today</p>
+            <section class="home-day" data-today-block hidden={todayEvents.length === 0}>
+              <h2 data-today-heading>{todayHeading}</h2>
+              <ul class="event-list" data-today-list>
+                {todayEvents.map((event) => (
+                  <li><EventCard event={event} {...cardProps} showDate={false} /></li>
+                ))}
+              </ul>
+            </section>
+            <section class="home-day" data-next-block hidden={!following}>
+              <h2>
+                <a data-next-heading href={following ? dayPath(following) : undefined}>{nextHeading}</a>
+              </h2>
+              <ul class="event-list" data-next-list>
+                {(teaser ? nextEvents.slice(0, 1) : nextEvents).map((event) => (
+                  <li><EventCard event={event} {...cardProps} showDate={false} /></li>
+                ))}
+              </ul>
+              <p class="home-more" data-next-more-wrap hidden={!seeAll}>
+                <a data-next-more href={following ? dayPath(following) : undefined}>{seeAll}</a>
+              </p>
+            </section>
+            {form && (
+              <aside class="community-box">
+                <h2>Run a community in {city.name}?</h2>
+                <a class="btn-yellow" href="/register/">List your community</a>
+              </aside>
+            )}
+          </div>
+        </div>
+        <aside class="home-aside" data-home-aside>
+          <p class="home-empty" data-today-empty hidden={todayEvents.length > 0}>Nothing listed today</p>
+          <section class="home-day" data-lead-block hidden={todayEvents.length === 0 && nextEvents.length === 0}>
+            <h2>
+              <a data-lead-heading href={dayPath(todayEvents.length > 0 ? today : following)}>{todayEvents.length > 0 ? todayHeading : nextHeading}</a>
+            </h2>
+            <ul class="event-list" data-lead-list>
+              {(todayEvents.length > 0 ? todayEvents : nextEvents).map((event) => (
+                <li><EventCard event={event} {...cardProps} showDate={false} /></li>
+              ))}
+            </ul>
+          </section>
+          <p class="home-more" data-aside-next-wrap hidden={!(teaser && following)}>
+            <a data-aside-next href={following ? dayPath(following) : undefined}>{nextHeading} →</a>
+          </p>
+          {form && (
+            <aside class="community-box">
+              <h2>Run a community in {city.name}?</h2>
+              <a class="btn-yellow" href="/register/">List your community</a>
+            </aside>
+          )}
+        </aside>
+      </div>
+    </div>
   </div>
 
   <ul hidden data-named-days>

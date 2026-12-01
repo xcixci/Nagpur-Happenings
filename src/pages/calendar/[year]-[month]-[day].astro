@@ -16,7 +16,7 @@ import {
   weekPath,
   type YearMonth,
 } from '../../lib/calendar';
-import { cityToday, longDate, parseIso } from '../../lib/format';
+import { cityToday, longDate, mediumDate, parseIso } from '../../lib/format';
 import { loadSnapshot } from '../../lib/snapshot';
 
 export function getStaticPaths() {
@@ -47,6 +47,8 @@ const events = eventsOn(listed, date);
 const ym: YearMonth = { year: parsed.year, month: parsed.month };
 const monthLabel = `${monthName(ym)} ${parsed.year}`;
 const heading = `Events in ${city.name} on ${longDate(date)}`;
+const free = events.filter((event) => event.price_type === 'free').length;
+const bandSub = `${events.length === 1 ? '1 event' : `${events.length} events`} · ${free} with free entry`;
 const step = (iso: string | null) => (iso ? { href: dayPath(iso), label: longDate(iso) } : null);
 const origin = Astro.site?.origin ?? `https://${city.domain}`;
 const pageUrl = new URL(dayPath(date), origin).href;
@@ -61,23 +63,18 @@ const jsonLd = {
 };
 ---
 
-<Page title={heading} description={heading} jsonLd={[jsonLd]} actions>
+<Page title={heading} description={heading} jsonLd={[jsonLd]} actions bandTitle={mediumDate(date, city.timezone)} bandSub={bandSub}>
+  <p slot="band-links" class="band-links">
+    <a href={monthPath(ym)}>← {monthLabel}</a>
+    <a href={weekPath(mondayOf(date))}>See the whole week</a>
+  </p>
+  <MonthNav slot="band" kind="day" prev={step(prev)} next={step(next)} />
   <main
     class="calendar mx-auto w-full max-w-5xl flex-1 px-4 py-6"
     data-calendar
     data-timezone={city.timezone}
     data-built-today={today}
   >
-    <div class="cal-toolbar">
-      <div class="cal-heading">
-        <h1 class="font-serif text-3xl font-semibold leading-tight sm:text-4xl">{heading}</h1>
-        <p class="scope-links">
-          <a href={weekPath(mondayOf(date))}>See the whole week</a>
-          <a href={monthPath(ym)}>All of {monthName(ym)}</a>
-        </p>
-      </div>
-      <MonthNav kind="day" prev={step(prev)} next={step(next)} />
-    </div>
     <FilterBar categories={filterCategories(snap.categories, listed)} />
     <div data-view data-empty-scope="on this day">
       <TimeGroups
@@ -91,6 +88,10 @@ const jsonLd = {
       />
       <p class="quiet-line" data-view-empty hidden={events.length > 0}>Nothing listed on this day yet.</p>
     </div>
+    <p class="scope-links">
+      <a href={weekPath(mondayOf(date))}>See the whole week</a>
+      <a href={monthPath(ym)}>All of {monthName(ym)}</a>
+    </p>
   </main>
 </Page>
 

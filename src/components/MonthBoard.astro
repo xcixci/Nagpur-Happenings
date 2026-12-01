@@ -27,6 +27,7 @@ interface Props {
   timeZone: string;
   today: string;
   hidden?: boolean;
+  home?: boolean;
 }
 
 const {
@@ -41,17 +42,20 @@ const {
   timeZone,
   today,
   hidden = false,
+  home = false,
 } = Astro.props;
 const key = monthKey(year, month);
 const name = monthName({ year, month });
 const cells = monthGrid(year, month, events, days);
 const agenda = monthAgenda(year, month, events, days);
 const parts = splitAgenda(agenda, today, key);
+const earlierCount = parts.earlier.reduce((sum, day) => sum + day.events.length, 0);
+const eventCount = events.filter((event) => event.date.startsWith(key)).length;
 const headers = weekdayHeaders();
 const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 ---
 
-<div data-month-panel data-month={key} hidden={hidden}>
+<div data-month-panel data-month={key} data-event-count={eventCount} hidden={hidden}>
   <div class="cal">
     <ol class="cal__weekdays" aria-hidden="true">
       {headers.map((header) => (
@@ -142,9 +146,10 @@ const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
     </ol>
   </div>
   <p class="month-empty" data-month-empty data-month-label={name} hidden></p>
+  {home && <p class="home-hint">Tap any date to see its full list.</p>}
   <div class="agenda">
-    <details class="earlier" data-earlier hidden={parts.earlier.length === 0}>
-      <summary>Earlier in {name}</summary>
+    <details class="earlier" data-earlier data-month-name={name} hidden={parts.earlier.length === 0}>
+      <summary data-earlier-summary>Earlier in {name} · {earlierCount === 1 ? '1 event' : `${earlierCount} events`}</summary>
       <ol class="agenda-days" data-earlier-list>
         {parts.earlier.map((day) => (
           <AgendaDay
@@ -162,7 +167,7 @@ const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
         ))}
       </ol>
     </details>
-    <ol class="agenda-days" data-later-list>
+    <ol class="agenda-days" data-later-list hidden={home}>
       {parts.later.map((day) => (
         <AgendaDay
           date={day.date}

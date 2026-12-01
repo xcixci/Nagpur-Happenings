@@ -66,12 +66,11 @@ const breadcrumb = {
 };
 ---
 
-<Page title={`${venue.name} · ${city.name} Happenings`} description={summary} canonical={pageUrl} jsonLd={[place, breadcrumb]} actions>
+<Page title={`${venue.name} · ${city.name} Happenings`} description={summary} canonical={pageUrl} jsonLd={[place, breadcrumb]} actions bandTitle={venue.name}>
+  <p slot="band-links" class="band-links">
+    <a href="/venues/">← All venues</a>
+  </p>
   <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-    <p>
-      <a class="text-sm text-ink underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" href="/venues/">← All venues</a>
-    </p>
-    <h1 class="mt-3 font-serif text-3xl font-semibold leading-tight text-balance sm:text-4xl">{venue.name}</h1>
     {(venue.address || placeLine || maps) && (
       <div class="mt-4">
         {venue.address && <p>{venue.address}</p>}

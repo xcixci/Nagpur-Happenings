@@ -3,9 +3,12 @@ import {
   dayLabel,
   dayPath,
   emptyCopy,
+  homeDayLabel,
+  MAX_CHIPS,
   MAX_DOTS,
   rangeLabel,
   startMonthKey,
+  weekdayName,
   weekendRange,
   MONTHS,
   type TimedEvent,
@@ -98,14 +101,24 @@ function fillTime(body: HTMLElement, root: HTMLElement, list: TimedEvent[]): voi
   for (const time of order) {
     const items = groups.get(time) ?? [];
     const section = document.createElement('section');
+    section.className = 'time-row';
     section.dataset.timeGroup = '';
-    const heading = document.createElement('h2');
-    heading.className = 'time-heading';
+    const label = document.createElement('div');
+    label.className = 'time-row__label';
+    const untimed = time === 'Time to be confirmed';
+    const heading = document.createElement(untimed ? 'p' : 'h2');
+    heading.className = untimed ? 'time-row__quiet' : 'time-row__clock';
     heading.dataset.timeHeading = '';
     heading.dataset.time = time;
-    heading.textContent = items.length > 1 ? `${time} · ${items.length} events` : time;
+    heading.textContent = time;
+    const count = document.createElement('p');
+    count.className = 'time-row__count';
+    count.dataset.timeCount = '';
+    count.hidden = items.length < 2;
+    count.textContent = `${items.length} events`;
+    label.append(heading, count);
     const listEl = document.createElement('ul');
-    listEl.className = 'event-list';
+    listEl.className = 'time-row__cards';
     for (const event of items) {
       const card = cloneCard(root, event.id);
       if (!card) continue;
@@ -113,7 +126,7 @@ function fillTime(body: HTMLElement, root: HTMLElement, list: TimedEvent[]): voi
       item.append(card);
       listEl.append(item);
     }
-    section.append(heading, listEl);
+    section.append(label, listEl);
     body.append(section);
   }
 }
@@ -341,6 +354,17 @@ function showMonth(root: HTMLElement, key: string): void {
   const year = root.querySelector('[data-year-name]');
   if (name) name.textContent = MONTHS[Number(key.slice(5, 7)) - 1] ?? '';
   if (year) year.textContent = key.slice(0, 4);
+  const bandMonth = root.querySelector('[data-band-month]');
+  const bandCount = root.querySelector('[data-band-count]');
+  const panel = root.querySelector<HTMLElement>(`[data-month-panel][data-month="${key}"]`);
+  if (bandMonth) bandMonth.textContent = MONTHS[Number(key.slice(5, 7)) - 1] ?? '';
+  if (bandCount && panel) {
+    const total = Number(panel.dataset.eventCount || '0');
+    bandCount.textContent = total === 1 ? '1 event' : `${total} events`;
+  }
+  const follow = root.querySelector<HTMLElement>('[data-home-follow]');
+  const homeToday = root.dataset.homeToday || root.dataset.builtToday || '';
+  if (follow) follow.hidden = !homeToday.startsWith(key);
   const months = (root.dataset.months || '').split(',').filter(Boolean);
   const index = months.indexOf(key);
   setArrow(root, 'prev', index > 0 ? months[index - 1] ?? null : null);
@@ -406,6 +430,10 @@ function countNodes(root: HTMLElement): HTMLElement[] {
   const scope = countScope(root);
   const items = [...scope.querySelectorAll<HTMLElement>('[data-filter-item]')];
   if (items.length > 0) return items;
+  if (root.dataset.home === 'true' && scope instanceof Element && scope.hasAttribute('data-month-panel')) {
+    const chips = [...scope.querySelectorAll<HTMLElement>('.day__chip')];
+    if (chips.length > 0) return chips;
+  }
   const cards = [...scope.querySelectorAll<HTMLElement>('[data-card-id]')];
   if (cards.length > 0) return cards;
   return [...scope.querySelectorAll<HTMLElement>('.day__chip')];
@@ -477,13 +505,13 @@ function applyFilters(root: HTMLElement, selection = draft(root)): void {
         return;
       }
       matched += 1;
-      chip.hidden = shown >= 3;
-      if (shown < 3) shown += 1;
+      chip.hidden = shown >= MAX_CHIPS;
+      if (shown < MAX_CHIPS) shown += 1;
     });
     const more = cell.querySelector<HTMLElement>('[data-more]');
     if (more) {
-      more.hidden = matched <= 3;
-      more.textContent = `+${Math.max(0, matched - 3)} more`;
+      more.hidden = matched <= MAX_CHIPS;
+      more.textContent = `+${Math.max(0, matched - MAX_CHIPS)} more`;
     }
     let dots = 0;
     cell.querySelectorAll<HTMLElement>('[data-dot]').forEach((dot) => {
@@ -504,7 +532,20 @@ function applyFilters(root: HTMLElement, selection = draft(root)): void {
     group.hidden = visible === 0;
     const heading = group.querySelector<HTMLElement>('[data-time-heading]');
     const time = heading?.dataset.time || '';
-    if (heading && visible > 0) heading.textContent = visible > 1 ? `${time} · ${visible} events` : time;
+    if (heading && visible > 0) heading.textContent = time;
+    const count = group.querySelector<HTMLElement>('[data-time-count]');
+    if (count) {
+      count.hidden = visible < 2;
+      count.textContent = `${visible} events`;
+    }
+  });
+
+  root.querySelectorAll<HTMLElement>('[data-earlier]').forEach((details) => {
+    const visible = [...details.querySelectorAll<HTMLElement>('[data-event]')].filter((card) => !card.hidden).length;
+    const summary = details.querySelector('[data-earlier-summary]');
+    const month = details.dataset.monthName || '';
+    if (summary) summary.textContent = `Earlier in ${month} · ${visible === 1 ? '1 event' : `${visible} events`}`;
+    details.hidden = visible === 0;
   });
 
   root.querySelectorAll<HTMLElement>('[data-day-group]').forEach((group) => {
@@ -671,6 +712,87 @@ function bindPanel(root: HTMLElement, commit: () => void): void {
   });
 }
 
+function fillCards(list: HTMLElement, root: HTMLElement, events: TimedEvent[]): void {
+  list.replaceChildren();
+  for (const event of events) {
+    const card = cloneCard(root, event.id);
+    if (!card) continue;
+    const item = document.createElement('li');
+    item.append(card);
+    list.append(item);
+  }
+}
+
+function eventPhrase(count: number): string {
+  return count === 1 ? '1 event' : `${count} events`;
+}
+
+function rebuildHome(root: HTMLElement, today: string): void {
+  root.dataset.homeToday = today;
+  const events = poolEvents(root);
+  const todayEvents = onDate(events, today);
+  const following = events.map((event) => event.date).filter((date) => date > today).sort()[0] || '';
+  const nextEvents = following ? onDate(events, following) : [];
+  const todayHeading = `${homeDayLabel(today, today)} · ${eventPhrase(todayEvents.length)}`;
+  const nextHeading = following ? `${homeDayLabel(following, today)} · ${eventPhrase(nextEvents.length)}` : '';
+  const bandToday = root.querySelector('[data-band-today]');
+  if (bandToday) bandToday.textContent = String(todayEvents.length);
+
+  const follow = root.querySelector('[data-home-follow]');
+  if (follow) {
+    const empty = follow.querySelector<HTMLElement>('[data-today-empty]');
+    const todayBlock = follow.querySelector<HTMLElement>('[data-today-block]');
+    const todayHead = follow.querySelector('[data-today-heading]');
+    const todayList = follow.querySelector<HTMLElement>('[data-today-list]');
+    const nextBlock = follow.querySelector<HTMLElement>('[data-next-block]');
+    const nextHead = follow.querySelector<HTMLAnchorElement>('[data-next-heading]');
+    const nextList = follow.querySelector<HTMLElement>('[data-next-list]');
+    const moreWrap = follow.querySelector<HTMLElement>('[data-next-more-wrap]');
+    const more = follow.querySelector<HTMLAnchorElement>('[data-next-more]');
+    if (empty) empty.hidden = todayEvents.length > 0;
+    if (todayBlock) todayBlock.hidden = todayEvents.length === 0;
+    if (todayHead) todayHead.textContent = todayHeading;
+    if (todayList) fillCards(todayList, root, todayEvents);
+    if (nextBlock) nextBlock.hidden = !following;
+    if (nextHead && following) {
+      nextHead.textContent = nextHeading;
+      nextHead.href = dayPath(following);
+    }
+    if (nextList) fillCards(nextList, root, todayEvents.length > 0 ? nextEvents.slice(0, 1) : nextEvents);
+    const seeAll = todayEvents.length > 0 && nextEvents.length > 1;
+    if (moreWrap) moreWrap.hidden = !seeAll;
+    if (more && following && seeAll) {
+      more.href = dayPath(following);
+      more.textContent = `See all ${nextEvents.length} events on ${weekdayName(following)}`;
+    }
+  }
+
+  const aside = root.querySelector('[data-home-aside]');
+  if (aside) {
+    const empty = aside.querySelector<HTMLElement>('[data-today-empty]');
+    const lead = aside.querySelector<HTMLElement>('[data-lead-block]');
+    const heading = aside.querySelector<HTMLAnchorElement>('[data-lead-heading]');
+    const list = aside.querySelector<HTMLElement>('[data-lead-list]');
+    const nextWrap = aside.querySelector<HTMLElement>('[data-aside-next-wrap]');
+    const nextLink = aside.querySelector<HTMLAnchorElement>('[data-aside-next]');
+    const leadEvents = todayEvents.length > 0 ? todayEvents : nextEvents;
+    const leadDate = todayEvents.length > 0 ? today : following;
+    if (empty) empty.hidden = todayEvents.length > 0;
+    if (lead) lead.hidden = leadEvents.length === 0;
+    if (heading && leadDate) {
+      heading.textContent = todayEvents.length > 0 ? todayHeading : nextHeading;
+      heading.href = dayPath(leadDate);
+    }
+    if (list) fillCards(list, root, leadEvents);
+    const showNext = todayEvents.length > 0 && Boolean(following);
+    if (nextWrap) nextWrap.hidden = !showNext;
+    if (nextLink && following && showNext) {
+      nextLink.href = dayPath(following);
+      nextLink.textContent = `${nextHeading} →`;
+    }
+  }
+}
+
 export function startCalendar(): void {
   const root = document.querySelector<HTMLElement>('[data-calendar]');
   if (!root || root.dataset.ready === 'true') return;
@@ -684,7 +806,10 @@ export function startCalendar(): void {
     markDays(root, today);
     retitleAgenda(root, today);
     splitEarlier(root, today);
-    if (root.dataset.home === 'true') rebuildQuick(root, today);
+    if (root.dataset.home === 'true') {
+      rebuildQuick(root, today);
+      rebuildHome(root, today);
+    }
     if (root.dataset.weekendPage === 'true') rebuildWeekend(root, today);
   }
 

@@ -1,6 +1,6 @@
 ---
 import EventCard from './EventCard.astro';
-import { groupByStart, timeHeading } from '../lib/calendar';
+import { groupByStart } from '../lib/calendar';
 import type { EventRecord, OrganiserRecord, VenueRecord } from '../lib/sheet-map';
 
 interface Props {
@@ -17,15 +17,27 @@ const { events, organisers, venues, cityName, domain, timeZone, showDate = true 
 const groups = groupByStart(events);
 ---
 
-{groups.map((group) => (
-  <section data-time-group>
-    <h2 class="time-heading" data-time-heading data-time={group.time}>{timeHeading(group)}</h2>
-    <ul class="event-list">
-      {group.events.map((event) => (
-        <li>
-          <EventCard event={event} organisers={organisers} venues={venues} cityName={cityName} domain={domain} timeZone={timeZone} showDate={showDate} />
-        </li>
-      ))}
-    </ul>
-  </section>
-))}
+{groups.map((group) => {
+  const untimed = group.time === 'Time to be confirmed';
+  return (
+    <section class="time-row" data-time-group>
+      <div class="time-row__label">
+        {untimed ? (
+          <p class="time-row__quiet" data-time-heading data-time={group.time}>{group.time}</p>
+        ) : (
+          <h2 class="time-row__clock" data-time-heading data-time={group.time}>{group.time}</h2>
+        )}
+        <p class="time-row__count" data-time-count hidden={group.events.length < 2}>
+          {group.events.length} events
+        </p>
+      </div>
+      <ul class="time-row__cards">
+        {group.events.map((event) => (
+          <li>
+            <EventCard event={event} organisers={organisers} venues={venues} cityName={cityName} domain={domain} timeZone={timeZone} showDate={showDate} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+})}

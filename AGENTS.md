@@ -71,7 +71,8 @@ events: `id` (NH-025, never changes) · `slug` · `city` · `title` · `category
 organisers (public): `id` (ORG-001) · `slug` · `name` ·
 `type` (community | chapter | ngo | organisation) · `category` · `sub_category` · `tagline`
 (max 100 characters, shown on cards) · `description` (about 100 words) · `logo_url` ·
-`instagram_url` · `whatsapp_url` · `other_links` · `founded` (shown as "Since 2022") ·
+`instagram_url` · `whatsapp_url` · `other_links` · `founded` (shown as "Since August 2026",
+the sheet's own words, not the year alone) ·
 `languages` [] · `meeting_frequency` · `usual_time` · `area` · `turnout` · `price_type`
 (free | paid | mixed) · `typical_price` · `alcohol` (never | sometimes | usually) ·
 `how_to_join` · `tags` [] (max 5, from the Lists tab) · `founders` · `other_cities` ·
@@ -112,8 +113,14 @@ Rules:
   link. Never fail the build over it.
 
 ## Pages and URLs
-- `/` calendar: Today, Weekend, 7 days, month view, and the filters in Design.
-  "Today" uses the day layout and "7 days" the week layout described below.
+- `/` calendar: opens on the Month view. Today, Weekend and 7 days stay one tap away.
+  "Today" uses the day layout and "7 days" the week layout described below. The home
+  band reads "What's on in <city>", with "<N> events in <Month> · <N> today". Under
+  the grid, a phone shows "Earlier in <Month>" folded, then today in full and the
+  next day that has events as its first card plus "See all N events on <weekday>".
+  From 1024px the grid sits on the left and that today list sits in a right-hand
+  column, with a link to the next day. If today has no events, the list says
+  "Nothing listed today" on one line and starts with the next day that has events.
 - `/calendar/<yyyy>-<mm>/`: one page per month ("Events in Nagpur, December 2026").
   Month navigation goes back to the first month with events and forward to the last
   month with a listed event, at most 12 months ahead. Never hard-code an end date, and
@@ -121,15 +128,19 @@ Rules:
   A day with events shows its number in bold green; empty days use a lighter, muted
   number. Today stays the filled green circle with the orange dot. Under 640px a day
   shows up to 3 dots and the grid has no inner cell borders; weekend shading and the
-  outer edge stay. From 640px the cell shows event names and a green underlined
-  "+N more", and hovering a day with events gives the cell a subtle green border.
+  outer edge stay. From 640px the cell shows its first two event names and a green
+  underlined "+N more", and hovering a day with events gives the cell a subtle green
+  border. The whole cell links to the day.
 - `/calendar/<yyyy>-<mm>-<dd>/`: one page per day with at least one listed event
-  ("Events in Nagpur on Saturday, 28 November 2026"). Events in start-time order.
-  Events that start at the same time share one time heading with a count
-  ("6:30 PM · 3 events"), and every card shows its time range so overlaps are visible.
+  ("Events in Nagpur on Saturday, 28 November 2026"). The visible title is the date
+  ("Sunday, 29 November", with the year when it is not this year). Events in
+  start-time order. From 640px the time sits in its own column, in Eczar, with
+  "2 events" under a shared time, and the cards sit to the right, two per row.
+  A time that was never set is a quiet "Time to be confirmed" in that column.
+  Every card still shows its time range so overlaps are visible.
   Previous/next arrows jump to the nearest day with events. Filters and Free entry
-  work here. Under the title, small links go to that day's week page ("See the whole
-  week") and its month page ("All of November").
+  work here. The band links to the month ("← November 2026") and "See the whole
+  week". The same two links sit under the list, the month one as "All of November".
 - `/calendar/week/<yyyy>-<mm>-<dd>/` (the date is that week's Monday): Monday to Sunday
   as a list grouped by day, never a 7-column grid. Each day heading links to its day
   page and shows the event count; a day with no events is one quiet line ("No events
@@ -149,10 +160,16 @@ Rules:
   The index says "Every listing on Nagpur Happenings is expected to welcome everyone.",
   links "List your community" to `/register/` when `organiser_form_url` is set, and
   filters by category. Upcoming and past events are split in the visitor's browser;
-  the build-time split is what you get with JavaScript off. Each organiser page has
-  a "Notify me" button. It is a demand test, not real notifications: a tap records
-  `notify_interest` in Umami and shows "Coming soon. Meanwhile, follow our WhatsApp
-  channel" with the channel link.
+  the build-time split is what you get with JavaScript off. The profile band holds
+  the logo in a cream circle, the type, and "Since August 2026" when founded is
+  filled in. "Notify me about new events" is a demand test, not real notifications:
+  a tap records `notify_interest` in Umami and shows "Coming soon. Meanwhile, follow
+  our WhatsApp channel" with the channel link. "Irregular" is shown as "No fixed
+  schedule", with "usually <usual time>" on the next line when that is filled in.
+  Cost is a scale from the lowest number in the price: Free, Free + ₹ when mixed
+  ("Paid meetups about ₹200" on the profile), ₹ under ₹300, ₹₹ under ₹1,000, and
+  ₹₹₹ from ₹1,000. Directory cards show only the symbol. With nothing upcoming:
+  "Nothing listed right now. New meetups are usually announced on their Instagram first."
 - `/register/` redirects to `organiser_form_url` (in v1 and v2), so shared sign-up links
   keep working when the form changes.
 - `/venues/` and `/venues/<slug>/`: address, a Maps link, and the upcoming and past
@@ -172,27 +189,33 @@ Rules:
   cream), the jaali and tiles patterns, and the category icons. Use these for the header,
   favicon, PWA icons and preview cards. Never use the retired orange `NH Logo.png` or
   `NH icon.png`.
-- Header: the logo on the left, and "This weekend" and "Organisers" on the right. If
-  that row would wrap, leave the wordmark off and keep the icon. Venues stays in the
-  footer.
+- Header: the logo on the left, "This weekend" as a text link, and "Organisers" as a
+  yellow pill with a people icon. If that row would wrap, leave the wordmark off and
+  keep the icon. Venues stays in the footer. Under the header, every page has a green
+  band with the jaali at 8%, a cream Eczar title and a short cream subline. The site
+  sponsor strip stays between the header and the band. The home band holds the view
+  switch; the selected view is yellow with green text. Text is left-aligned everywhere.
 - Patterns: jaali only as a quiet background (about 6% on cream, 8% on green), never
   behind event lists; tiles only as corner accents, never behind text.
 - Mobile-first. Check every change at 390px wide, then at 1280px.
 - Cards: one fixed 1:1 media frame. Show the whole poster (`object-contain`) on brand
   green. Never crop a poster, and never lay anything on it: no date badge, no price
   tag. No poster → organiser logo → category tile. The category tile uses that
-  category's icon, cream on green. A list card is a row. Below 640px the thumbnail is
-  88px, and beside it sit the title (2 lines), time range, place, organiser, and the
-  price or "Free entry". Wider screens keep the larger frame and the same text, and
-  add the short date. A day page leaves that date off, because the page is that day.
-  On an event page the milestone date badge sits to the left of the title, not on
-  the picture.
+  category's icon, cream on green. A category icon sits beside the category name.
+  Titles are Eczar. A list card is a row. Below 640px the thumbnail is 88px, and
+  beside it sit the category, title (2 lines), time range, place, organiser, and the
+  price or "Free entry". The description stays off that tight row. From 640px a day
+  or week page uses a 168px frame and two cards per row. Other lists keep the larger
+  frame, the same text, the short date, and a two-line description. A day page leaves
+  that date off, because the page is that day. On an event page the milestone date
+  badge sits to the left of the title, not on the picture.
 - Card titles and descriptions: `line-clamp-2`.
 - Filters: a "Filters" button, with a count when categories are selected ("Filters (2)"),
-  and a "Free entry" switch that fills green when on. Under 640px the view switch
-  (Today, Weekend, 7 days, Month) is one full-width segmented control, with Filters and
-  Free entry on the next row. From 640px they share one row. Filters opens a bottom
-  sheet on phones and a dropdown from 640px up. The panel holds categories, each with
+  and a "Free entry" switch that fills green when on. On the home page the view switch
+  (Today, Weekend, 7 days, Month) sits in the green band. Under 640px it is one
+  full-width segmented control. From 640px it sits on the right of the band. The
+  selected segment is yellow with green text. Filters and Free entry stay on the cream
+  under the band. Filters opens a bottom sheet on phones and a dropdown from 640px up. The panel holds categories, each with
   its icon, as checkboxes so several can be picked, in one group so tags can be added
   later as a second group. A button at the bottom says "Show N events" ("Show N
   organisers" on the directory) with the live count and closes the panel. Tapping
@@ -203,24 +226,31 @@ Rules:
 - Dates: "Sat, 28 Nov" on cards (add the year only if it isn't the current year),
   except on a day page, which shows only the time. "Saturday, 28 November 2026" on
   event pages. Never `2026-11-28` or `28/11/2026`.
-- Times: 12-hour with AM/PM, "6:30 PM", ranges "6:30 – 8:00 PM". Never 24-hour.
+- Times: 12-hour with AM/PM, "8:00 AM", no leading zero on the hour, ranges
+  "6:30 – 8:00 PM". Tabular figures so the times line up. Never 24-hour.
 - Sponsors: at most one live sponsor per placement. `site` is a thin "Supported by" strip
   under the header on every page; `weekend` is one card on `/this-weekend/`. Always
   labelled "Sponsor", links use `rel="sponsored noopener"`, never styled like an event.
   No live sponsor: the slot disappears, and the footer keeps a small "Sponsor
   <city> Happenings" link to WhatsApp.
-- Colours: green #0E451C, cream #F9EDD2. Weekend cells use the deeper cream. Orange
-  #F16E03 is allowed only for the city dot in the logo and the small dot on the
-  top-right edge of today's date circle in the month grid. Never for text or
-  backgrounds. All text meets WCAG AA contrast.
+- Colours: green #0E451C, cream #F9EDD2, yellow #F2B705. Yellow is only a fill with
+  green text, or an accent on the green band: the Organisers pill, the selected view,
+  and the main buttons (List your community, Notify me, Submit an event). Never yellow
+  text on cream. Weekend cells use the deeper cream. Orange #F16E03 is allowed only
+  for the city dot in the logo and the small dot on the top-right edge of today's
+  date circle in the month grid. Never for text or backgrounds. All text meets WCAG AA
+  contrast.
 - Fonts, self-hosted: Eczar (semibold) for headings, Mukta for body text. Marathi and
   Hindi must render. Light theme only (`color-scheme: only light`).
 - Category icons: green line icons (Tabler Icons, MIT), cream when they sit on the
   green category tile. No tiger stripes.
 - Keep everything v1 does: the milestone-shaped date badge, Add to calendar (Google + .ics), WhatsApp and native share,
-  "Who can join" tags, the quiet look for memorials, vigils and protests, sticky
-  "Submit an event" and WhatsApp channel buttons, the floating WhatsApp bubble, and the
+  "Who can join" tags, the quiet look for memorials, vigils and protests, and the
   "Made by Arinjay" footer credit. Drop v1's "Also by" box (Orange Hunter, ABS, xci.cx).
+  Phones keep a green bottom bar: a yellow "Submit an event" and an outlined
+  "WhatsApp channel". From 640px there is no button row under the header. One yellow
+  "Submit an event" pill floats at the bottom-right, with a WhatsApp icon, and records
+  `whatsapp_click`. "WhatsApp channel" moves to the footer.
 - Anyone can submit an event through the WhatsApp button, including new or solo
   organisers who aren't in the directory. Their events show the organiser's plain name.
 - PWA: web manifest and home-screen icons only. No push notifications.

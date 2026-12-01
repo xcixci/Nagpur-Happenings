@@ -139,6 +139,15 @@ export function longDate(iso: string): string {
   return `${WEEKDAYS[p.weekday]}, ${p.day} ${MONTHS[p.month - 1]} ${p.year}`;
 }
 
+/** Weekday and month, with the year only when it is not the current year. */
+export function mediumDate(iso: string, timeZone: string, now = new Date()): string {
+  const p = parseIso(iso);
+  if (!p) return '';
+  const label = `${WEEKDAYS[p.weekday]}, ${p.day} ${MONTHS[p.month - 1]}`;
+  if (p.year !== wallParts(now, timeZone).year) return `${label} ${p.year}`;
+  return label;
+}
+
 export function shortDate(iso: string, timeZone: string, now = new Date()): string {
   const p = parseIso(iso);
   if (!p) return '';

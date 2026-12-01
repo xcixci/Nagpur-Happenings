@@ -10,7 +10,7 @@ const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-export const MAX_CHIPS = 3;
+export const MAX_CHIPS = 2;
 export const MAX_DOTS = 3;
 
 export interface YearMonth {
@@ -361,6 +361,29 @@ export function groupByStart(events: EventRecord[]): TimeGroup[] {
 export function timeHeading(group: TimeGroup): string {
   if (group.events.length < 2) return group.time;
   return `${group.time} · ${group.events.length} events`;
+}
+
+export function homeDayLabel(iso: string, today: string): string {
+  const date = parseIso(iso);
+  if (!date) return '';
+  const body = `${WEEKDAYS[date.weekday]}, ${date.day} ${MONTHS_SHORT[date.month - 1]}`;
+  if (iso === today) return `Today · ${body}`;
+  if (iso === addDays(today, 1)) return `Tomorrow · ${body}`;
+  return body;
+}
+
+export function weekdayName(iso: string): string {
+  const date = parseIso(iso);
+  return date ? WEEKDAYS[date.weekday] ?? '' : '';
+}
+
+export function nextEventDate(events: { date: string }[], today: string): string {
+  let found = '';
+  for (const event of events) {
+    if (!event.date || event.date <= today) continue;
+    if (!found || event.date < found) found = event.date;
+  }
+  return found;
 }
 
 export function dayLabel(iso: string, today: string): string {

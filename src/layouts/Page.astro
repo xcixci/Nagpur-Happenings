@@ -1,12 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from './Base.astro';
+import PageBand from '../components/PageBand.astro';
 import SiteActions from '../components/SiteActions.astro';
 import SponsorSlot from '../components/SponsorSlot.astro';
 import { blogHasFiles, publishedPosts } from '../lib/blog';
 import { archivePath } from '../lib/calendar';
 import { city } from '../lib/city';
-import { cityToday } from '../lib/format';
+import { cityToday, httpUrl } from '../lib/format';
 import { loadSnapshot } from '../lib/snapshot';
 import { liveSponsor } from '../lib/sponsors';
 import icon from '../../brand/logo/nh-icon.svg?url';
@@ -22,14 +23,19 @@ interface Props {
   noindex?: boolean;
   jsonLd?: unknown[];
   actions?: boolean;
+  bandTitle?: string;
+  bandKicker?: string;
+  bandSub?: string;
+  bandHeading?: 'h1' | 'p';
 }
 
-const { actions = false, ...page } = Astro.props;
+const { actions = false, bandTitle = '', bandKicker = '', bandSub = '', bandHeading = 'h1', ...page } = Astro.props;
 const { credit } = city.footer;
 const today = cityToday(city.timezone);
 const snap = loadSnapshot();
 const siteSponsor = liveSponsor(snap.sponsors, 'site', today);
 const sponsorHref = `https://wa.me/${city.whatsapp_number}`;
+const channelHref = httpUrl(city.whatsapp_channel_url);
 const pastHref = archivePath(snap.events, today);
 const blogPosts = blogHasFiles() ? publishedPosts(await getCollection('blog'), today) : [];
 ---
@@ -44,7 +50,15 @@ const blogPosts = blogHasFiles() ? publishedPosts(await getCollection('blog'), t
       </a>
       <nav class="flex shrink-0 items-center gap-4 text-[0.9375rem] font-medium" aria-label="Sections">
         <a class="inline-flex min-h-11 items-center whitespace-nowrap text-ink underline decoration-from-font underline-offset-2 hover:text-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" href="/this-weekend/">This weekend</a>
-        <a class="inline-flex min-h-11 items-center whitespace-nowrap text-ink underline decoration-from-font underline-offset-2 hover:text-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" href="/organisers/">Organisers</a>
+        <a class="header-pill" href="/organisers/">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path>
+            <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            <path d="M21 21v-2a4 4 0 0 0 -3 -3.85"></path>
+          </svg>
+          Organisers
+        </a>
       </nav>
     </div>
   </header>
@@ -65,7 +79,12 @@ const blogPosts = blogHasFiles() ? publishedPosts(await getCollection('blog'), t
     })();
   </script>
   {siteSponsor && <SponsorSlot sponsor={siteSponsor} variant="site" />}
-  {actions && <SiteActions placement="flow" />}
+  {(bandTitle || Astro.slots.has('band') || Astro.slots.has('band-links')) && (
+    <PageBand title={bandTitle} kicker={bandKicker} sub={bandSub} heading={bandHeading}>
+      <slot name="band-links" slot="links" />
+      <slot name="band" />
+    </PageBand>
+  )}
   <slot />
   <footer class="mt-auto border-t border-line">
     <div class="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-8 text-moss">
@@ -93,11 +112,16 @@ const blogPosts = blogHasFiles() ? publishedPosts(await getCollection('blog'), t
           <a class="text-ink underline" href={sponsorHref} target="_blank" rel="noopener noreferrer">Sponsor {city.name} Happenings</a>
         </p>
       )}
+      {channelHref && (
+        <p>
+          <a class="text-ink underline" href={channelHref} target="_blank" rel="noopener noreferrer">WhatsApp channel</a>
+        </p>
+      )}
       <p>
         Made by <a class="text-ink underline" href={credit.site_url}>{credit.name}</a> · <a class="text-ink underline" href={credit.instagram_url} rel="noopener noreferrer">Instagram</a>
       </p>
     </div>
   </footer>
   {actions && <SiteActions placement="fixed" />}
-  <SiteActions placement="bubble" />
+  <SiteActions placement="pill" />
 </Base>

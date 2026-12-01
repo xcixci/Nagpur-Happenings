@@ -10,13 +10,11 @@ const description = `A calendar of book clubs, workshops, meetups and community 
 ---
 
 <Page title={title} description={description} actions>
-  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-    <CalendarHome
-      events={snap.events}
-      days={snap.days}
-      organisers={snap.organisers}
-      venues={snap.venues}
-      categories={snap.categories}
-    />
-  </main>
+  <CalendarHome
+    events={snap.events}
+    days={snap.days}
+    organisers={snap.organisers}
+    venues={snap.venues}
+    categories={snap.categories}
+  />
 </Page>

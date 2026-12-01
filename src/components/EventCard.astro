@@ -60,7 +60,12 @@ const href = `/events/${event.slug}/`;
     />
   </a>
   <div class="min-w-0">
-    {event.category && <p class="event-card__category text-sm font-semibold text-moss">{event.category}</p>}
+    {event.category && (
+      <p class="event-card__category text-sm font-semibold text-moss">
+        {icon && <span class="event-card__icon" set:html={icon} />}
+        {event.category}
+      </p>
+    )}
     {cancelled && <p class="text-sm font-medium">Cancelled</p>}
     <p class="text-sm text-moss" data-ended hidden={!ended}>Ended</p>
     {event.featured && !cancelled && !quiet && <p class="event-card__featured text-sm font-medium">Featured</p>}
@@ -92,13 +97,33 @@ const href = `/events/${event.slug}/`;
 <style>
   .event-card {
     display: grid;
-    grid-template-columns: 8.5rem minmax(0, 1fr);
-    gap: 0.75rem;
-    align-items: start;
-    padding: 0.85rem 0;
-    border-top: 1px solid var(--color-line);
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0.65rem;
+    align-items: center;
+    margin-top: 0.65rem;
+    padding: 0.65rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.9rem;
+    background: var(--color-surface);
     color: inherit;
   }
+  .event-card__category {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .event-card__icon {
+    display: inline-flex;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-ink);
+  }
+  .event-card__icon :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .event-card__time { font-variant-numeric: tabular-nums; }
   .event-card__media {
     display: block;
   }
@@ -123,12 +148,6 @@ const href = `/events/${event.slug}/`;
     text-underline-offset: 2px;
   }
   @media (max-width: 639px) {
-    .event-card {
-      grid-template-columns: 5.5rem minmax(0, 1fr);
-      gap: 0.65rem;
-      align-items: center;
-    }
-    .event-card__category,
     .event-card__featured,
     .event-card__date,
     .event-card__sep,
@@ -136,5 +155,28 @@ const href = `/events/${event.slug}/`;
       display: none;
     }
     .event-card__title { font-size: 1.05rem; }
+  }
+  @media (min-width: 640px) {
+    .event-card {
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+      align-items: start;
+    }
+    :global(.time-row) .event-card,
+    :global(.agenda-days) .event-card {
+      grid-template-columns: 10.5rem minmax(0, 1fr);
+    }
+    :global(.home-follow) .event-card,
+    :global(.home-aside) .event-card {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      align-items: center;
+    }
+    :global(.home-follow) .event-card__desc,
+    :global(.home-aside) .event-card__desc,
+    :global(.home-follow) .event-card__date,
+    :global(.home-aside) .event-card__date,
+    :global(.home-follow) .event-card__sep,
+    :global(.home-aside) .event-card__sep {
+      display: none;
+    }
   }
 </style>

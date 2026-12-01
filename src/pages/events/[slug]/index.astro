@@ -2,7 +2,7 @@
 import EventArticle from '../../../components/EventArticle.astro';
 import Page from '../../../layouts/Page.astro';
 import { city } from '../../../lib/city';
-import { eventPageModel } from '../../../lib/format';
+import { eventPageModel, longDate } from '../../../lib/format';
 import { withLocalLogos } from '../../../lib/logos';
 import { loadSnapshot } from '../../../lib/snapshot';
 import type { EventRecord } from '../../../lib/sheet-map';
@@ -39,6 +39,8 @@ const model = eventPageModel({
   imageAlt={`${model.socialTitle}: ${model.summary}`}
   canonical={model.pageUrl}
   jsonLd={model.jsonLd}
+  bandTitle={longDate(event.date)}
+  bandHeading="p"
 >
   <EventArticle model={model} cityName={city.name} />
 </Page>

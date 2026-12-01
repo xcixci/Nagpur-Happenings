@@ -1,17 +1,19 @@
 ---
 import EventSchedule from '../../components/EventSchedule.astro';
-import EventMedia from '../../components/EventMedia.astro';
 import FilterBar from '../../components/FilterBar.astro';
+import PageBand from '../../components/PageBand.astro';
 import Page from '../../layouts/Page.astro';
 import { eventsFor, usedCategories } from '../../lib/calendar';
 import { categoryIcon } from '../../lib/category-icons';
 import { city } from '../../lib/city';
 import {
-  organiserPrice,
+  costScale,
+  meetsLabel,
   organiserTypeLabel,
   servesAlcohol,
-  sinceYear,
+  sinceLabel,
   taglineOf,
+  usualLine,
   verifiedOrganisers,
 } from '../../lib/directory';
 import { cityToday, httpUrl, linkList, withUtm } from '../../lib/format';
@@ -39,13 +41,21 @@ const categories = usedCategories(snap.categories, events);
 const logo = localLogo(organiser.id);
 const tagline = taglineOf(organiser);
 const type = organiserTypeLabel(organiser.type);
-const year = sinceYear(organiser.founded);
-const price = organiserPrice(organiser);
+const since = sinceLabel(organiser.founded);
+const cost = costScale(organiser);
 const alcohol = servesAlcohol(organiser);
 const tags = organiser.tags.slice(0, 5);
-const categoryLine = [organiser.category, organiser.sub_category].filter(Boolean).join(' · ');
 const description = organiser.description.trim();
 const summary = tagline || description.slice(0, 180) || `${organiser.name} in ${city.name}.`;
+const meets = meetsLabel(organiser.meeting_frequency);
+const usual = usualLine(organiser.usual_time);
+const emptyUpcoming = instagramLater(organiser.instagram_url);
+
+function instagramLater(url: string): string {
+  return httpUrl(url)
+    ? 'Nothing listed right now. New meetups are usually announced on their Instagram first.'
+    : 'Nothing listed right now.';
+}
 
 function hostLabel(href: string): string {
   try {
@@ -64,17 +74,15 @@ for (const href of linkList(organiser.other_links)) {
   links.push({ href: withUtm(href, city.slug, organiser.slug), label: hostLabel(href) });
 }
 
-const facts: { label: string; value: string }[] = [];
-if (year) facts.push({ label: 'Since', value: year });
-if (organiser.languages.length) facts.push({ label: 'Languages', value: organiser.languages.join(', ') });
-if (organiser.meeting_frequency) facts.push({ label: 'Meets', value: organiser.meeting_frequency });
-if (organiser.usual_time) facts.push({ label: 'Usual time', value: organiser.usual_time });
-if (organiser.area) facts.push({ label: 'Area', value: organiser.area });
-if (organiser.turnout) facts.push({ label: 'Turnout', value: organiser.turnout });
-if (price) facts.push({ label: 'Entry', value: price });
-if (organiser.how_to_join) facts.push({ label: 'How to join', value: organiser.how_to_join });
-if (organiser.founders.trim()) facts.push({ label: 'Founders', value: organiser.founders.trim() });
-if (organiser.other_cities.trim()) facts.push({ label: 'Also in', value: organiser.other_cities.trim() });
+const facts: { label: string; value: string; note: string }[] = [];
+if (meets || usual) facts.push({ label: 'Meets', value: meets || usual, note: meets && usual ? usual : '' });
+if (organiser.area) facts.push({ label: 'Area', value: organiser.area, note: '' });
+if (organiser.turnout) facts.push({ label: 'Group size', value: organiser.turnout, note: '' });
+if (cost.mark) facts.push({ label: 'Cost', value: cost.mark, note: cost.detail });
+if (organiser.how_to_join) facts.push({ label: 'How to join', value: organiser.how_to_join, note: '' });
+if (organiser.languages.length) facts.push({ label: 'Languages', value: organiser.languages.join(', '), note: '' });
+const otherLinks = links.filter((link) => link.label !== 'Instagram' && link.label !== 'WhatsApp');
+const founderLabel = organiser.founders.includes(',') || /\band\b/i.test(organiser.founders) ? 'Founders' : 'Founder';
 
 const organization: Record<string, unknown> = {
   '@context': 'https://schema.org',
@@ -106,77 +114,90 @@ const breadcrumb = {
     { '@type': 'ListItem', position: 3, name: organiser.name, item: pageUrl },
   ],
 };
-const button =
-  'inline-flex min-h-11 items-center rounded-lg border border-line-strong bg-surface px-4 font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 ---
 
 <Page title={`${organiser.name} · ${city.name} Happenings`} description={summary} canonical={pageUrl} jsonLd={[organization, breadcrumb]} actions>
-  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-    <p>
-      <a class="text-sm text-ink underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" href="/organisers/">← All organisers</a>
+  <PageBand>
+    <p class="band-links">
+      <a href="/organisers/">← All organisers</a>
     </p>
-    <div class="mt-4 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-8">
-      <EventMedia
-        mode={logo ? 'logo' : 'tile'}
-        src={logo}
-        alt={logo ? `${organiser.name} logo` : ''}
-        tile={organiser.category || organiser.name}
-        quiet={false}
-        frameClass="rounded-lg"
-        icon={categoryIcon(organiser.category)}
-      />
-      <div class="mt-4 min-w-0 lg:mt-0">
-        {categoryLine && <p class="text-sm font-semibold text-moss">{categoryLine}</p>}
-        <h1 class="font-serif text-3xl font-semibold leading-tight text-balance sm:text-4xl">{organiser.name}</h1>
-        {type && <p class="mt-1 text-moss">{type}</p>}
-        {alcohol && <p class="mt-3"><span class="rounded-full bg-paper-deep px-3 py-1 text-sm font-medium">Alcohol served</span></p>}
-        {tagline && <p class="mt-4 text-lg leading-relaxed">{tagline}</p>}
-        {description && <p class="mt-4 whitespace-pre-line leading-relaxed">{description}</p>}
-        {facts.length > 0 && (
-          <dl class="mt-6 grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-3">
-            {facts.map((fact) => (
-              <div class="contents">
-                <dt class="text-moss">{fact.label}</dt>
-                <dd>{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
+    <div class="org-band">
+      <div class="org-logo">
+        {logo ? (
+          <img src={logo} alt="" width="72" height="72" />
+        ) : (
+          <span class="org-logo__icon" set:html={categoryIcon(organiser.category)} />
         )}
-        {tags.length > 0 && (
-          <ul class="mt-4 flex flex-wrap gap-2">
-            {tags.map((tag) => <li class="rounded-full bg-paper-deep px-3 py-1 text-sm">{tag}</li>)}
-          </ul>
-        )}
-        {links.length > 0 && (
-          <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-            {links.map((link) => (
-              <li>
-                <a class="text-ink underline" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div class="mt-6">
-          <button
-            class={button}
-            type="button"
-            data-notify
-            data-umami-event="notify_interest"
-            data-umami-event-organiser_id={organiser.id}
-          >
-            Notify me
-          </button>
-          <p class="mt-3 max-w-prose" data-notify-note hidden>
-            Coming soon. Meanwhile, follow our <a class="text-ink underline" href={city.whatsapp_channel_url}>WhatsApp channel</a>.
-          </p>
-          <noscript>
-            <p class="mt-3 max-w-prose">
-              Coming soon. Meanwhile, follow our <a class="text-ink underline" href={city.whatsapp_channel_url}>WhatsApp channel</a>.
-            </p>
-          </noscript>
-        </div>
+      </div>
+      <div>
+        <h1 class="page-band__title">{organiser.name}</h1>
+        {(type || since) && <p class="org-band__meta">{[type, since].filter(Boolean).join(' · ')}</p>}
       </div>
     </div>
+    {tagline && <p class="org-band__tagline">{tagline}</p>}
+  </PageBand>
+  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+    <button
+      class="btn-yellow btn-yellow--block"
+      type="button"
+      data-notify
+      data-umami-event="notify_interest"
+      data-umami-event-organiser_id={organiser.id}
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"></path>
+        <path d="M9 17v1a3 3 0 0 0 6 0v-1"></path>
+      </svg>
+      Notify me about new events
+    </button>
+    <p class="mt-3 max-w-prose" data-notify-note hidden>
+      Coming soon. Meanwhile, follow our <a class="text-ink underline" href={city.whatsapp_channel_url}>WhatsApp channel</a>.
+    </p>
+    <noscript>
+      <p class="mt-3 max-w-prose">
+        Coming soon. Meanwhile, follow our <a class="text-ink underline" href={city.whatsapp_channel_url}>WhatsApp channel</a>.
+      </p>
+    </noscript>
+    {(instagram || whatsapp) && (
+      <div class="mt-3 flex flex-wrap gap-2">
+        {instagram && <a class="btn-outline" href={instagram} target="_blank" rel="noopener noreferrer">Instagram</a>}
+        {whatsapp && <a class="btn-outline" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp group</a>}
+      </div>
+    )}
+    {facts.length > 0 && (
+      <dl class="org-facts">
+        {facts.map((fact) => (
+          <div>
+            <dt>{fact.label}</dt>
+            <dd>
+              {fact.value}
+              {fact.note && <span>{fact.note}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )}
+    {alcohol && <p class="mt-4"><span class="rounded-full bg-paper-deep px-3 py-1 text-sm font-medium">Alcohol served</span></p>}
+    {tags.length > 0 && (
+      <ul class="mt-4 flex flex-wrap gap-2">
+        {tags.map((tag) => <li class="rounded-full border border-line-strong px-3 py-1 text-sm">{tag}</li>)}
+      </ul>
+    )}
+    {(description || organiser.founders.trim() || organiser.other_cities.trim()) && (
+      <section class="mt-8">
+        <h2 class="font-serif text-2xl font-semibold">About</h2>
+        {description && <p class="mt-3 whitespace-pre-line leading-relaxed">{description}</p>}
+        {organiser.founders.trim() && <p class="mt-3">{founderLabel}: {organiser.founders.trim()}</p>}
+        {organiser.other_cities.trim() && <p class="mt-3">Also in {organiser.other_cities.trim()}</p>}
+      </section>
+    )}
+    {otherLinks.length > 0 && (
+      <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+        {otherLinks.map((link) => (
+          <li><a class="text-ink underline" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a></li>
+        ))}
+      </ul>
+    )}
 
     <div class="calendar mt-8" data-calendar data-timezone={city.timezone} data-built-today={today}>
       {events.length > 0 && <FilterBar categories={categories} />}
@@ -188,6 +209,7 @@ const button =
           cityName={city.name}
           domain={city.domain}
           timeZone={city.timezone}
+          upcomingEmpty={emptyUpcoming}
         />
         <p class="quiet-line" data-view-empty hidden>Nothing listed for this organiser yet.</p>
       </div>

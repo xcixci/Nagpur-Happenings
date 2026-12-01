@@ -1,0 +1,37 @@
+---
+import jaali from '../../brand/pattern/nh-pattern-jaali-tile-cream.svg?url';
+
+interface Props {
+  kicker?: string;
+  title?: string;
+  sub?: string;
+  heading?: 'h1' | 'p';
+}
+
+const { kicker = '', title = '', sub = '', heading = 'h1' } = Astro.props;
+const split = Boolean(title || kicker || sub || Astro.slots.has('sub') || Astro.slots.has('links'));
+---
+
+<section class="page-band" style={`--jaali: url('${jaali}')`}>
+  <div class="page-band__inner">
+    {split ? (
+      <>
+        <div class="page-band__copy">
+          <slot name="links" />
+          {kicker && <p class="page-band__kicker">{kicker}</p>}
+          {title && heading === 'h1' && <h1 class="page-band__title">{title}</h1>}
+          {title && heading === 'p' && <p class="page-band__title">{title}</p>}
+          {sub && <p class="page-band__sub">{sub}</p>}
+          <slot name="sub" />
+        </div>
+        <div class="page-band__aside">
+          <slot />
+        </div>
+      </>
+    ) : (
+      <div class="page-band__copy">
+        <slot />
+      </div>
+    )}
+  </div>
+</section>

@@ -47,7 +47,7 @@ const jsonLd = {
 };
 ---
 
-<Page title={title} description={description} canonical={pageUrl} jsonLd={[jsonLd]} actions>
+<Page title={title} description={description} canonical={pageUrl} jsonLd={[jsonLd]} actions bandTitle={title}>
   <main
     class="mx-auto w-full max-w-5xl flex-1 px-4 py-6"
     data-calendar
@@ -55,7 +55,6 @@ const jsonLd = {
     data-timezone={city.timezone}
     data-built-today={today}
   >
-    <h1 class="font-serif text-3xl font-semibold leading-tight sm:text-4xl">{title}</h1>
     <FilterBar categories={filterCategories(snap.categories, listed)} />
     <div
       data-view

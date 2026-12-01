@@ -52,17 +52,14 @@ const jsonLd = {
 };
 ---
 
-<Page title={heading} description={heading} jsonLd={[jsonLd]} actions>
+<Page title={heading} description={heading} jsonLd={[jsonLd]} actions bandTitle={heading}>
+  <MonthNav slot="band" prev={link(neighbor(months, current, -1))} next={link(neighbor(months, current, 1))} />
   <main
     class="calendar mx-auto w-full max-w-5xl flex-1 px-4 py-6"
     data-calendar
     data-timezone={city.timezone}
     data-built-today={today}
   >
-    <div class="cal-toolbar">
-      <h1 class="max-w-3xl font-serif text-3xl font-semibold leading-tight sm:text-4xl">{heading}</h1>
-      <MonthNav prev={link(neighbor(months, current, -1))} next={link(neighbor(months, current, 1))} />
-    </div>
     <FilterBar categories={filterCategories(snap.categories, listed)} />
     <MonthBoard
       year={year}
