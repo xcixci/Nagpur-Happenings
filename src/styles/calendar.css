@@ -1,6 +1,8 @@
 body.filter-sheet-open { overflow: hidden; }
 
 .cal-controls {
+  position: relative;
+  z-index: 40;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -13,7 +15,6 @@ body.filter-sheet-open { overflow: hidden; }
   align-items: center;
   gap: 0.5rem;
   position: relative;
-  z-index: 2;
 }
 
 .pill {
@@ -589,7 +590,7 @@ body.filter-sheet-open { overflow: hidden; }
   border-radius: 3px;
   background: color-mix(in srgb, var(--color-ink) 8%, var(--color-paper));
   color: var(--color-ink);
-  font: 400 0.75rem/1.25 var(--font-sans);
+  font: 400 0.8125rem/1.25 var(--font-sans);
   text-align: left;
   text-decoration: none;
 }
@@ -606,10 +607,12 @@ body.filter-sheet-open { overflow: hidden; }
 }
 
 .chip__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .chip--featured .chip__title { font-weight: 600; }
@@ -759,8 +762,13 @@ body.filter-sheet-open { overflow: hidden; }
   align-items: baseline;
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 1.35rem;
+  font-size: 1.75rem;
   font-weight: 600;
+  line-height: 1.15;
+}
+
+@media (min-width: 640px) {
+  .home-month-title { font-size: 2.25rem; }
 }
 
 .home-hint {
@@ -791,6 +799,10 @@ body.filter-sheet-open { overflow: hidden; }
 
 .home-more { margin: 0.35rem 0 0; }
 
+.home-aside .home-more { margin: 1.15rem 0; }
+
+.home-aside .home-more:not([hidden]) + .community-box { margin-top: 0; }
+
 .home-aside { display: none; }
 
 .community-box {
@@ -814,13 +826,14 @@ body.filter-sheet-open { overflow: hidden; }
   line-height: 1.2;
 }
 
-.time-row { margin-top: 1.25rem; }
+.time-row { margin-top: 2.25rem; }
 
 .time-row__clock {
   margin: 0;
   font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 600;
+  line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
 
@@ -843,6 +856,16 @@ body.filter-sheet-open { overflow: hidden; }
   list-style: none;
 }
 
+.time-row__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.time-row .event-card { margin-top: 0; }
+
+.org-card:first-child { margin-top: 1rem; }
+
 @media (min-width: 640px) {
   .home-hint { display: block; }
 
@@ -860,6 +883,8 @@ body.filter-sheet-open { overflow: hidden; }
     gap: 0.75rem;
     margin-top: 0;
   }
+
+  .time-row__cards { gap: 1.5rem 0.75rem; }
 
   .home-follow .event-list,
   .home-aside .event-list {

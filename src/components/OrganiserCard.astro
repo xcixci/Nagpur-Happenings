@@ -72,6 +72,10 @@ const cost = costScale(organiser).mark;
     }
     .org-card__title { font-size: 1.05rem; }
   }
+  .org-card :global(.frame) {
+    border: 1px solid var(--color-line);
+    box-shadow: none;
+  }
   .org-card__category {
     display: flex;
     align-items: center;

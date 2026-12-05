@@ -16,16 +16,22 @@ const split = Boolean(title || kicker || sub || Astro.slots.has('sub') || Astro.
   <div class="page-band__inner">
     {split ? (
       <>
-        <div class="page-band__copy">
-          <slot name="links" />
+        <div class="page-band__lead">
           {kicker && <p class="page-band__kicker">{kicker}</p>}
-          {title && heading === 'h1' && <h1 class="page-band__title">{title}</h1>}
-          {title && heading === 'p' && <p class="page-band__title">{title}</p>}
-          {sub && <p class="page-band__sub">{sub}</p>}
-          <slot name="sub" />
+          <slot name="links" />
         </div>
-        <div class="page-band__aside">
-          <slot />
+        <div class="page-band__row">
+          <div class="page-band__copy">
+            {title && heading === 'h1' && <h1 class="page-band__title">{title}</h1>}
+            {title && heading === 'p' && <p class="page-band__title">{title}</p>}
+            <div class="page-band__foot">
+              {sub && <p class="page-band__sub">{sub}</p>}
+              <slot name="sub" />
+            </div>
+          </div>
+          <div class="page-band__aside">
+            <slot />
+          </div>
         </div>
       </>
     ) : (

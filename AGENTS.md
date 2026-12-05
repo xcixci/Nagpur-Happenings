@@ -198,9 +198,10 @@ Rules:
 - Patterns: jaali only as a quiet background (about 6% on cream, 8% on green), never
   behind event lists; tiles only as corner accents, never behind text.
 - Mobile-first. Check every change at 390px wide, then at 1280px.
-- Cards: one fixed 1:1 media frame. Show the whole poster (`object-contain`) on brand
-  green. Never crop a poster, and never lay anything on it: no date badge, no price
-  tag. No poster → organiser logo → category tile. The category tile uses that
+- Cards: one fixed 1:1 media frame. A list card crops the poster to fill the square
+  (`object-cover`, centred). An event page shows the whole poster (`object-contain`)
+  on brand green. Organiser logos are never cropped. Never lay anything on a picture:
+  no date badge, no price tag. No poster → organiser logo → category tile. The category tile uses that
   category's icon, cream on green. A category icon sits beside the category name.
   Titles are Eczar. A list card is a row. Below 640px the thumbnail is 88px, and
   beside it sit the category, title (2 lines), time range, place, organiser, and the
