@@ -17,10 +17,10 @@ import { loadSnapshot } from './snapshot.ts';
 export async function publicPaths(): Promise<string[]> {
   const snap = loadSnapshot();
   const today = cityToday(city.timezone);
-  const paths = ['/', '/this-weekend/', '/organisers/', '/venues/'];
+  const paths = ['/', '/this-weekend/', '/communities/', '/venues/'];
 
   for (const organiser of verifiedOrganisers(snap.organisers)) {
-    paths.push(`/organisers/${organiser.slug}/`);
+    paths.push(`/communities/${organiser.slug}/`);
   }
   for (const venue of snap.venues) {
     if (venue.slug) paths.push(`/venues/${venue.slug}/`);

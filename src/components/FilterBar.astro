@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { categories, showFree = true, noun = 'event' } = Astro.props;
+const plural = noun === 'community' ? 'communities' : `${noun}s`;
 ---
 
 <div class="cal-controls">
@@ -46,7 +47,7 @@ const { categories, showFree = true, noun = 'event' } = Astro.props;
             ))}
           </div>
         </div>
-        <button type="button" class="filter-apply" data-filters-apply data-filters-close>Show {noun}s</button>
+        <button type="button" class="filter-apply" data-filters-apply data-filters-close>Show {plural}</button>
       </div>
     </div>
   </div>

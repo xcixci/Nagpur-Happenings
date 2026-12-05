@@ -1,6 +1,6 @@
 ---
 interface Props {
-  mode: 'poster' | 'logo' | 'tile';
+  mode: 'poster' | 'logo' | 'tile' | 'strip';
   src: string;
   alt: string;
   logo?: string;
@@ -27,7 +27,7 @@ const {
 ---
 
 <div
-  class:list={['frame relative aspect-square overflow-hidden', frameClass]}
+  class:list={['frame relative overflow-hidden', mode !== 'strip' && 'aspect-square', frameClass]}
   data-frame
   data-mode={mode}
   data-size={size}
@@ -90,6 +90,21 @@ const {
   .frame[data-mode="tile"][data-icon] .frame__icon { display: flex; }
   .frame[data-mode="tile"][data-icon] .frame__tile { display: none; }
   .frame[data-mode="tile"] .frame__tile { display: flex; }
+  .frame[data-mode="strip"] {
+    width: 100%;
+    height: 7.5rem;
+  }
+  .frame[data-mode="strip"] .frame__tile {
+    display: flex;
+    padding: 0.75rem 1.25rem;
+    font-size: 1.35rem;
+  }
+  .frame[data-mode="strip"][data-icon] .frame__icon { display: flex; }
+  .frame[data-mode="strip"][data-icon] .frame__tile { display: none; }
+  .frame[data-mode="strip"] .frame__icon :global(svg) {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
   .frame[data-quiet] .frame__icon { color: #cfc6bb; }
   .frame[data-quiet] .frame__tile { color: #cfc6bb; }
   .frame[data-size="card"] .frame__tile {

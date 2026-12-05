@@ -17,7 +17,7 @@ const alcohol = servesAlcohol(organiser);
 const cost = costScale(organiser).mark;
 ---
 
-<a class="org-card" href={`/organisers/${organiser.slug}/`} data-filter-item data-category={organiser.category.trim()}>
+<a class="org-card" href={`/communities/${organiser.slug}/`} data-filter-item data-category={organiser.category.trim()}>
   <EventMedia
     mode={logo ? 'logo' : 'tile'}
     src={logo}

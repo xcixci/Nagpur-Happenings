@@ -35,6 +35,15 @@ const UTM_BLOCKED = [
   'stripe.com',
   'paypal.com',
   'paypal.me',
+  'insider.in',
+  'allevents.in',
+  'townscript.com',
+  'eventbrite.com',
+  'eventbrite.co.uk',
+  'eventbrite.in',
+  'konfhub.com',
+  'lu.ma',
+  'skillboxes.com',
 ];
 
 export interface Clock {
@@ -96,10 +105,11 @@ export interface EventPageModel {
   contact: ContactLink | null;
   registration: ContactLink | null;
   registrationNote: string;
+  registrationKind: '' | 'instagram' | 'whatsapp' | 'register' | 'tickets' | 'details';
   canCalendar: boolean;
   badge: { weekday: string; day: string; month: string };
   media: {
-    mode: 'poster' | 'logo' | 'tile';
+    mode: 'poster' | 'logo' | 'tile' | 'strip';
     src: string;
     alt: string;
     logo: string;
@@ -330,10 +340,10 @@ export function eventPageModel(input: {
   const logo = organiserLogo(event, input.organisers);
   const date = parseIso(event.date);
   const tile = quiet && date ? `${date.day} ${MONTHS[date.month - 1]}` : event.category || 'Event';
-  const mode = poster ? 'poster' : logo ? 'logo' : 'tile';
+  const mode = poster ? 'poster' : logo ? 'logo' : 'strip';
   const venue = event.venue_id ? input.venues.find((item) => item.id === event.venue_id) : undefined;
   const profile = organiserProfile(input.organisers, event.organiser_id);
-  const organiserHref = profile ? `/organisers/${profile.slug}/` : '';
+  const organiserHref = profile ? `/communities/${profile.slug}/` : '';
   const venueHref = venue ? `/venues/${venue.slug}/` : '';
   const registration = liveRegistration(event, citySlug, cancelled, ended);
   const shareBody = [
@@ -372,6 +382,7 @@ export function eventPageModel(input: {
     contact: contactOf(event.organiser_contact, citySlug, event.slug),
     registration: registration.link,
     registrationNote: registration.note,
+    registrationKind: registration.kind,
     canCalendar: !cancelled && !ended,
     badge: {
       weekday: date ? WEEKDAYS_SHORT[date.weekday] ?? '' : '',
@@ -561,17 +572,45 @@ function entryLabel(event: EventRecord): string {
   return '';
 }
 
-function liveRegistration(event: EventRecord, citySlug: string, cancelled: boolean, ended: boolean): { link: ContactLink | null; note: string } {
-  if (cancelled || ended) return { link: null, note: '' };
+function registrationAction(href: string): { label: string; kind: 'instagram' | 'whatsapp' | 'register' | 'tickets' | 'details' } {
+  const url = new URL(href);
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  const path = url.pathname.toLowerCase();
+  const is = (...names: string[]) => names.some((name) => host === name || host.endsWith(`.${name}`));
+  if (is('instagram.com')) return { label: 'See on Instagram', kind: 'instagram' };
+  if (host === 'wa.me' || host === 'api.whatsapp.com' || host === 'chat.whatsapp.com' || is('whatsapp.com')) {
+    return { label: 'Ask on WhatsApp', kind: 'whatsapp' };
+  }
+  if (is('forms.gle') || (is('docs.google.com') && path.startsWith('/forms'))) {
+    return { label: 'Register', kind: 'register' };
+  }
+  if (
+    is('bookmyshow.com', 'district.in', 'insider.in', 'allevents.in', 'townscript.com', 'konfhub.com', 'lu.ma', 'skillboxes.com')
+    || host.includes('eventbrite')
+  ) {
+    return { label: 'Get tickets', kind: 'tickets' };
+  }
+  return { label: 'Event details', kind: 'details' };
+}
+
+function liveRegistration(
+  event: EventRecord,
+  citySlug: string,
+  cancelled: boolean,
+  ended: boolean,
+): { link: ContactLink | null; note: string; kind: '' | 'instagram' | 'whatsapp' | 'register' | 'tickets' | 'details' } {
+  if (cancelled || ended) return { link: null, note: '', kind: '' };
   const href = httpUrl(event.registration_url);
   if (href) {
+    const action = registrationAction(href);
     return {
-      link: { href: withUtm(href, citySlug, event.slug), label: 'Register / More info', external: true },
+      link: { href: withUtm(href, citySlug, event.slug), label: action.label, external: true },
       note: '',
+      kind: action.kind,
     };
   }
   const note = event.registration_url.trim();
-  return { link: null, note };
+  return { link: null, note, kind: '' };
 }
 
 function contactOf(value: string, citySlug: string, eventSlug: string): ContactLink | null {
@@ -594,8 +633,14 @@ function linkLabel(href: string): string {
 
 function blocksUtm(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/^www\./, '');
-  if (host.startsWith('forms.')) return true;
+  if (host.startsWith('forms.') || host.includes('eventbrite')) return true;
   return UTM_BLOCKED.some((blocked) => host === blocked || host.endsWith(`.${blocked}`));
+}
+
+export function submitEventHref(name: string, number: string): string {
+  const digits = number.replace(/\D/g, '');
+  if (digits.length < 10) return '';
+  return `https://wa.me/${digits}?text=${encodeURIComponent(`Hi ${name} Happenings! I'd like to list my event.`)}`;
 }
 
 function lede(description: string): string {

@@ -33,7 +33,7 @@ const organiser = verifiedOrganisers(snap.organisers).find((item) => item.slug =
 if (!organiser || !slug) throw new Error('Missing organiser');
 
 const origin = Astro.site?.origin ?? `https://${city.domain}`;
-const pagePath = `/organisers/${organiser.slug}/`;
+const pagePath = `/communities/${organiser.slug}/`;
 const pageUrl = new URL(pagePath, origin).href;
 const today = cityToday(city.timezone);
 const events = eventsFor(snap.events, 'organiser_id', organiser.id);
@@ -110,7 +110,7 @@ const breadcrumb = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: `${city.name} Happenings`, item: new URL('/', origin).href },
-    { '@type': 'ListItem', position: 2, name: 'Organisers', item: new URL('/organisers/', origin).href },
+    { '@type': 'ListItem', position: 2, name: 'Communities', item: new URL('/communities/', origin).href },
     { '@type': 'ListItem', position: 3, name: organiser.name, item: pageUrl },
   ],
 };
@@ -119,7 +119,7 @@ const breadcrumb = {
 <Page title={`${organiser.name} · ${city.name} Happenings`} description={summary} canonical={pageUrl} jsonLd={[organization, breadcrumb]} actions>
   <PageBand>
     <p class="band-links">
-      <a href="/organisers/">← All organisers</a>
+      <a href="/communities/">← All communities</a>
     </p>
     <div class="org-band">
       <div class="org-logo">

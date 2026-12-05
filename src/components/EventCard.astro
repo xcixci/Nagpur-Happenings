@@ -86,7 +86,7 @@ const href = `/events/${event.slug}/`;
     )}
     {model.by && (
       <p class="text-sm text-moss">
-        {profile ? <a href={`/organisers/${profile.slug}/`}>{model.by}</a> : model.by}
+        {profile ? <a href={`/communities/${profile.slug}/`}>{model.by}</a> : model.by}
       </p>
     )}
     {model.badge && <p class="event-card__meta text-sm">{model.badge}</p>}

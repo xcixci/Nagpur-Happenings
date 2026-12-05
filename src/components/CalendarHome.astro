@@ -1,6 +1,7 @@
 ---
 import AgendaDay from './AgendaDay.astro';
 import EventCard from './EventCard.astro';
+import Icon from './Icon.astro';
 import FilterBar from './FilterBar.astro';
 import MonthBoard from './MonthBoard.astro';
 import MonthNav from './MonthNav.astro';
@@ -27,7 +28,7 @@ import {
   weekendRange,
   type TimedEvent,
 } from '../lib/calendar';
-import { cityToday } from '../lib/format';
+import { cityToday, submitEventHref } from '../lib/format';
 import type { DayRecord, EventRecord, OrganiserRecord, VenueRecord } from '../lib/sheet-map';
 
 interface Props {
@@ -66,6 +67,8 @@ const following = nextEventDate(listed, today);
 const nextEvents = following ? eventsOn(listed, following) : [];
 const monthTotal = start ? listed.filter((event) => event.date.startsWith(monthKey(start.year, start.month))).length : 0;
 const form = Boolean(city.organiser_form_url.trim());
+const submitHref = submitEventHref(city.name, city.whatsapp_number);
+const showCommunity = form || Boolean(submitHref);
 const countLabel = (count: number) => (count === 1 ? '1 event' : `${count} events`);
 const todayHeading = `${homeDayLabel(today, today)} · ${countLabel(todayEvents.length)}`;
 const nextHeading = following ? `${homeDayLabel(following, today)} · ${countLabel(nextEvents.length)}` : '';
@@ -207,10 +210,18 @@ const teaser = todayEvents.length > 0;
                 <a data-next-more href={following ? dayPath(following) : undefined}>{seeAll}</a>
               </p>
             </section>
-            {form && (
+            {showCommunity && (
               <aside class="community-box">
-                <h2>Run a community in {city.name}?</h2>
-                <a class="btn-yellow" href="/register/">List your community</a>
+                <h2>Run a community, club or NGO in {city.name}?</h2>
+                <div class="community-box__actions">
+                  {form && <a class="btn-yellow" href="/register/">List your community</a>}
+                  {submitHref && (
+                    <a class="btn-outline" href={submitHref} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_click">
+                      <Icon name="whatsapp" />
+                      Submit an event
+                    </a>
+                  )}
+                </div>
               </aside>
             )}
           </div>
@@ -230,10 +241,18 @@ const teaser = todayEvents.length > 0;
           <p class="home-more" data-aside-next-wrap hidden={!(teaser && following)}>
             <a data-aside-next href={following ? dayPath(following) : undefined}>{nextHeading} →</a>
           </p>
-          {form && (
+          {showCommunity && (
             <aside class="community-box">
-              <h2>Run a community in {city.name}?</h2>
-              <a class="btn-yellow" href="/register/">List your community</a>
+              <h2>Run a community, club or NGO in {city.name}?</h2>
+              <div class="community-box__actions">
+                {form && <a class="btn-yellow" href="/register/">List your community</a>}
+                {submitHref && (
+                  <a class="btn-outline" href={submitHref} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_click">
+                    <Icon name="whatsapp" />
+                    Submit an event
+                  </a>
+                )}
+              </div>
             </aside>
           )}
         </aside>

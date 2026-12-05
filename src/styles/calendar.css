@@ -826,6 +826,12 @@ body.filter-sheet-open { overflow: hidden; }
   line-height: 1.2;
 }
 
+.community-box__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .time-row { margin-top: 2.25rem; }
 
 .time-row__clock {

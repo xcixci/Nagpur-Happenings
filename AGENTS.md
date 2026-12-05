@@ -83,7 +83,8 @@ organisers (private, never on pages, feeds or the API): `meetups_last_6_months` 
 `open_to` []. In the Sheet their headers end in "(private)", and the feed's allowlist
 never includes them.
 
-The directory is called "Organisers" everywhere (pages, data, Sheet tab). Each profile
+The directory is called Communities on the site. Data, the Sheet tab, field names and
+`/api/organisers.json` stay organisers. Each profile
 shows its `type` under the name. `alcohol` of sometimes or usually shows an "Alcohol
 served" label. `founders` shows only when filled in. No logo → category tile. The build
 saves each logo into `public/logos/<id>.jpg` (gitignored). A failed download uses the
@@ -106,7 +107,7 @@ Rules:
   working when an event is renamed or postponed.
 - Cancelled events stay on the calendar and on their event page, in their place,
   with the title struck through and marked Cancelled. Drafts never appear.
-- Only `listed` organisers are stored. A profile on `/organisers/`, in feeds and in the
+- Only `listed` organisers are stored. A profile on `/communities/`, in feeds and in the
   sitemap also needs `verified`. Unverified organisers stay plain text on events.
 - Events are alcohol-free unless `vibe_tags` contains "Alcohol served".
 - If an event's organiser or venue isn't in its tab yet, show the plain name without a
@@ -153,10 +154,15 @@ Rules:
 - `/events/<slug>/`: one page per event. Past events keep their page, marked as ended.
   A small link above the category line goes to that event's day page
   ("← Sunday, 29 November"). Never `history.back()`: someone arriving from WhatsApp
-  has no page to return to.
+  has no page to return to. The main button follows the registration link and still
+  records `register_click`: Instagram is "See on Instagram", WhatsApp is "Ask on
+  WhatsApp", a Google Form is "Register", a ticket site is "Get tickets", and any
+  other website is "Event details". An empty registration link shows no button.
+  The outlined share button says "Share on WhatsApp".
 - `/e/<ID>/` stays the short share link and redirects to the event page. Links already
   shared on WhatsApp (e.g. `/e/NH-019/`) must keep working.
-- `/organisers/` and `/organisers/<slug>/`: listed organisers with `verified` true.
+- `/communities/` and `/communities/<slug>/`: listed organisers with `verified` true.
+  `/organisers`, `/organisers/` and `/organisers/<slug>/` 301 to the new addresses.
   The index says "Every listing on Nagpur Happenings is expected to welcome everyone.",
   links "List your community" to `/register/` when `organiser_form_url` is set, and
   filters by category. Upcoming and past events are split in the visitor's browser;
@@ -189,10 +195,12 @@ Rules:
   cream), the jaali and tiles patterns, and the category icons. Use these for the header,
   favicon, PWA icons and preview cards. Never use the retired orange `NH Logo.png` or
   `NH icon.png`.
-- Header: the logo on the left, "This weekend" as a text link, and "Organisers" as a
-  yellow pill with a people icon. If that row would wrap, leave the wordmark off and
-  keep the icon. Venues stays in the footer. Under the header, every page has a green
-  band with the jaali at 8%, a cream Eczar title and a short cream subline. The site
+- Header: the logo on the left, and "Communities" as a yellow pill with a people icon
+  on the right. "This weekend" stays in the footer and as the Weekend view. If that
+  row would wrap, leave the wordmark off and keep the icon. The drawn milestone is
+  about 36px tall on phones and 40px from 640px. Venues stays in the footer. The
+  footer also shows the full green milestone logo, about 120px wide, and a "Submit
+  an event" link. Under the header, every page has a green band with the jaali at 8%, a cream Eczar title and a short cream subline. The site
   sponsor strip stays between the header and the band. The home band holds the view
   switch; the selected view is yellow with green text. Text is left-aligned everywhere.
 - Patterns: jaali only as a quiet background (about 6% on cream, 8% on green), never
@@ -201,7 +209,9 @@ Rules:
 - Cards: one fixed 1:1 media frame. A list card crops the poster to fill the square
   (`object-cover`, centred). An event page shows the whole poster (`object-contain`)
   on brand green. Organiser logos are never cropped. Never lay anything on a picture:
-  no date badge, no price tag. No poster → organiser logo → category tile. The category tile uses that
+  no date badge, no price tag. No poster → organiser logo → category tile. On an
+  event page with neither a poster nor a logo, that tile is a short full-width strip,
+  about 120px tall. List cards keep the square. The category tile uses that
   category's icon, cream on green. A category icon sits beside the category name.
   Titles are Eczar. A list card is a row. Below 640px the thumbnail is 88px, and
   beside it sit the category, title (2 lines), time range, place, organiser, and the
@@ -219,7 +229,7 @@ Rules:
   under the band. Filters opens a bottom sheet on phones and a dropdown from 640px up. The panel holds categories, each with
   its icon, as checkboxes so several can be picked, in one group so tags can be added
   later as a second group. A button at the bottom says "Show N events" ("Show N
-  organisers" on the directory) with the live count and closes the panel. Tapping
+  communities" on the directory) with the live count and closes the panel. Tapping
   outside or pressing Esc closes it too. The chips and the Filters count update when
   it closes. A selected chip is filled green with cream text, the same as Free entry
   when it is on. Each chip has ✕, and there is a "Clear all". With JavaScript off,
@@ -235,7 +245,7 @@ Rules:
   No live sponsor: the slot disappears, and the footer keeps a small "Sponsor
   <city> Happenings" link to WhatsApp.
 - Colours: green #0E451C, cream #F9EDD2, yellow #F2B705. Yellow is only a fill with
-  green text, or an accent on the green band: the Organisers pill, the selected view,
+  green text, or an accent on the green band: the Communities pill, the selected view,
   and the main buttons (List your community, Notify me, Submit an event). Never yellow
   text on cream. Weekend cells use the deeper cream. Orange #F16E03 is allowed only
   for the city dot in the logo and the small dot on the top-right edge of today's
@@ -248,10 +258,12 @@ Rules:
 - Keep everything v1 does: the milestone-shaped date badge, Add to calendar (Google + .ics), WhatsApp and native share,
   "Who can join" tags, the quiet look for memorials, vigils and protests, and the
   "Made by Arinjay" footer credit. Drop v1's "Also by" box (Orange Hunter, ABS, xci.cx).
-  Phones keep a green bottom bar: a yellow "Submit an event" and an outlined
-  "WhatsApp channel". From 640px there is no button row under the header. One yellow
-  "Submit an event" pill floats at the bottom-right, with a WhatsApp icon, and records
-  `whatsapp_click`. "WhatsApp channel" moves to the footer.
+  Phones keep a green bottom bar with one full-width yellow button, "Get weekly
+  events on WhatsApp", recording `channel_click`. From 640px that same button is the
+  floating pill. "Submit an event" (WhatsApp, `whatsapp_click`) sits in the footer
+  and in the "Run a community, club or NGO in <city>?" box, beside "List your
+  community". Outlined buttons fill green on hover and keyboard focus, with cream
+  text and icon.
 - Anyone can submit an event through the WhatsApp button, including new or solo
   organisers who aren't in the directory. Their events show the organiser's plain name.
 - PWA: web manifest and home-screen icons only. No push notifications.
@@ -271,7 +283,7 @@ Rules:
 ## Analytics (Umami)
 Custom events: `register_click`, `share_click`, `whatsapp_click`, `calendar_add`, each
 with `event_id` or `organiser_id`; `notify_interest` with `organiser_id`; `sponsor_click`
-with `sponsor_id`. Nothing personal.
+with `sponsor_id`; `channel_click` for the WhatsApp channel button. Nothing personal.
 
 ## How to work
 - Before any change bigger than a small fix: state its size (small/medium/large) and

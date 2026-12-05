@@ -11,8 +11,8 @@ const snap = loadSnapshot();
 const organisers = verifiedOrganisers(snap.organisers);
 const categories = usedCategories(snap.categories, organisers);
 const origin = Astro.site?.origin ?? `https://${city.domain}`;
-const pageUrl = new URL('/organisers/', origin).href;
-const title = `Organisers · ${city.name} Happenings`;
+const pageUrl = new URL('/communities/', origin).href;
+const title = `Communities · ${city.name} Happenings`;
 const description = `Communities, clubs and groups in ${city.name}.`;
 const welcome = `Every listing on ${city.name} Happenings is expected to welcome everyone.`;
 const jsonLd = {
@@ -20,12 +20,12 @@ const jsonLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: `${city.name} Happenings`, item: new URL('/', origin).href },
-    { '@type': 'ListItem', position: 2, name: 'Organisers', item: pageUrl },
+    { '@type': 'ListItem', position: 2, name: 'Communities', item: pageUrl },
   ],
 };
 ---
 
-<Page title={title} description={description} canonical={pageUrl} jsonLd={[jsonLd]} actions bandTitle="Organisers">
+<Page title={title} description={description} canonical={pageUrl} jsonLd={[jsonLd]} actions bandTitle="Communities">
   <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6" data-calendar data-timezone={city.timezone}>
     <p class="max-w-prose">{welcome}</p>
     {city.organiser_form_url && (
@@ -35,7 +35,7 @@ const jsonLd = {
     )}
     {organisers.length > 0 && (
       <div data-view data-empty-scope="here">
-        {categories.length > 0 && <FilterBar categories={categories} showFree={false} noun="organiser" />}
+        {categories.length > 0 && <FilterBar categories={categories} showFree={false} noun="community" />}
         <div>
           {organisers.map((organiser) => <OrganiserCard organiser={organiser} />)}
         </div>

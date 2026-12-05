@@ -446,7 +446,8 @@ function paintResult(root: HTMLElement): void {
   const { cats, freeOnly } = draft(root);
   const n = countNodes(root).filter((el) => matches(el, cats, freeOnly)).length;
   const noun = panel.dataset.filterNoun || 'event';
-  button.textContent = `Show ${n} ${n === 1 ? noun : `${noun}s`}`;
+  const plural = n === 1 ? noun : noun === 'community' ? 'communities' : `${noun}s`;
+  button.textContent = `Show ${n} ${plural}`;
 }
 
 function renderChips(root: HTMLElement, cats: Set<string>): void {

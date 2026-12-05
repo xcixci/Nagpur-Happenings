@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { city } from '../lib/city';
 import { httpUrl } from '../lib/format';
 
@@ -7,32 +8,21 @@ interface Props {
 }
 
 const { placement } = Astro.props;
-const digits = city.whatsapp_number.replace(/\D/g, '');
-const message = `Hi ${city.name} Happenings! I'd like to list my event.`;
-const submitHref = digits.length >= 10 ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : '';
 const channelHref = httpUrl(city.whatsapp_channel_url);
 ---
 
-{placement === 'fixed' && submitHref && (
+{placement === 'fixed' && channelHref && (
   <div class="action-bar action-bar--fixed">
-    <div class="action-bar__inner">
-      <a class="action-bar__btn action-bar__btn--submit" href={submitHref} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_click">
-        Submit an event
-      </a>
-      {channelHref && (
-        <a class="action-bar__btn action-bar__btn--channel" href={channelHref} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_click">
-          WhatsApp channel
-        </a>
-      )}
-    </div>
+    <a class="action-bar__btn" href={channelHref} target="_blank" rel="noopener noreferrer" data-umami-event="channel_click">
+      <Icon name="whatsapp" />
+      Get weekly events on WhatsApp
+    </a>
   </div>
 )}
 
-{placement === 'pill' && submitHref && (
-  <a class="submit-pill" href={submitHref} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_click">
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-      <path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
-    </svg>
-    Submit an event
+{placement === 'pill' && channelHref && (
+  <a class="submit-pill" href={channelHref} target="_blank" rel="noopener noreferrer" data-umami-event="channel_click">
+    <Icon name="whatsapp" />
+    Get weekly events on WhatsApp
   </a>
 )}
