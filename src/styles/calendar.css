@@ -868,6 +868,11 @@ body.filter-sheet-open { overflow: hidden; }
   gap: 1.15rem;
 }
 
+.time-row__cards > li:has(> .event-card[hidden]),
+.event-list > li:has(> .event-card[hidden]) {
+  display: none;
+}
+
 .time-row .event-card { margin-top: 0; }
 
 .org-card:first-child { margin-top: 1rem; }
@@ -888,6 +893,11 @@ body.filter-sheet-open { overflow: hidden; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
     margin-top: 0;
+  }
+
+  .time-row__cards > li:nth-child(odd of :not(:has(> .event-card[hidden]))):nth-last-child(1 of :not(:has(> .event-card[hidden]))),
+  .agenda-days .event-list > li:nth-child(odd of :not(:has(> .event-card[hidden]))):nth-last-child(1 of :not(:has(> .event-card[hidden]))) {
+    grid-column: 1 / -1;
   }
 
   .time-row__cards { gap: 1.5rem 0.75rem; }
