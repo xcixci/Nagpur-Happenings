@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { city } from '../lib/city';
+import { appShortName, city } from '../lib/city';
 
 export const GET: APIRoute = () => {
   const icon = (name: string, size: 192 | 512, purpose: 'any' | 'maskable') => ({
@@ -10,7 +10,7 @@ export const GET: APIRoute = () => {
   });
   const body = {
     name: `${city.name} Happenings`,
-    short_name: city.name,
+    short_name: appShortName(city),
     description: `Events in ${city.name}.`,
     start_url: '/',
     scope: '/',

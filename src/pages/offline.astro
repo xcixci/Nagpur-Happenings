@@ -1,0 +1,13 @@
+---
+import Page from '../layouts/Page.astro';
+import { city } from '../lib/city';
+---
+
+<Page title={`You're offline · ${city.name} Happenings`} description="No internet connection." noindex bandTitle="You're offline">
+  <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+    <div class="blog-body">
+      <p>There's no internet connection right now. Pages you opened recently still work offline, but they may not show the newest events.</p>
+      <p><a class="btn-yellow" href="/">Try again</a></p>
+    </div>
+  </main>
+</Page>

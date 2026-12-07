@@ -1,0 +1,23 @@
+---
+import Page from '../layouts/Page.astro';
+import { city } from '../lib/city';
+import { submitEventHref } from '../lib/format';
+
+const submitHref = submitEventHref(city.name, city.whatsapp_number);
+---
+
+<Page title={`Page not found · ${city.name} Happenings`} description={`This page isn't on ${city.name} Happenings.`} noindex actions bandTitle="Page not found">
+  <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+    <div class="blog-body">
+      <p>This page doesn't exist, or the event has been taken off the calendar. Check the link, or see what's on now.</p>
+      <p class="flex flex-wrap gap-3">
+        <a class="btn-yellow" href="/">See what's on in {city.name}</a>
+        <a class="btn-outline" href="/this-weekend/">This weekend</a>
+        <a class="btn-outline" href="/communities/">Communities</a>
+      </p>
+      {submitHref && (
+        <p>Looking for an event that isn't listed? <a href={submitHref} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_click">Send it to us on WhatsApp</a>.</p>
+      )}
+    </div>
+  </main>
+</Page>

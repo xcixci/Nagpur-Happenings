@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { city } from '../lib/city';
+import { appShortName, city } from '../lib/city';
 import icon from '../../brand/logo/nh-icon.svg?url';
 
 interface Props {
@@ -44,6 +44,14 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     <link rel="icon" href={icon} type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/icon-maskable-512.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content={appShortName(city)} />
+    <script is:inline>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={`${city.name} Happenings`} />

@@ -21,6 +21,8 @@ export interface City {
   feed_url: string;
   umami_website_id: string;
   timezone: string;
+  /** Name under the home-screen icon. Keep it to about 12 characters. */
+  app_short_name?: string;
   theme: Record<string, string>;
   footer: {
     credit: CityCredit;
@@ -78,3 +80,8 @@ if (!credit?.name || !credit.instagram_url || !credit.site_url) {
 }
 
 export const city: City = data;
+
+/** Name under the home-screen icon (manifest short_name, iPhone title). */
+export function appShortName(c: City): string {
+  return c.app_short_name?.trim() || 'Happenings';
+}

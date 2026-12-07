@@ -1,0 +1,24 @@
+---
+import { city } from '../lib/city';
+---
+
+<details class="install-app" data-install>
+  <summary class="install-app__summary">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14z"></path>
+      <path d="M11 4h2"></path>
+      <path d="M12 17v.01"></path>
+    </svg>
+    Add {city.name} Happenings to your home screen
+  </summary>
+  <div class="install-app__body">
+    <p><strong>Android:</strong> in Chrome, tap <span aria-label="the three-dot menu">⋮</span> at the top right, then <strong>Add to home screen</strong> or <strong>Install app</strong>.</p>
+    <p><strong>iPhone:</strong> in Safari, tap the Share button, then <strong>Add to Home Screen</strong>.</p>
+    <p>It opens like an app. Nothing to download from a store.</p>
+  </div>
+</details>
+
+<script>
+  import { startInstall } from '../scripts/install';
+  startInstall();
+</script>

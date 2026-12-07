@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from './Base.astro';
 import PageBand from '../components/PageBand.astro';
+import InstallApp from '../components/InstallApp.astro';
 import SiteActions from '../components/SiteActions.astro';
 import SponsorSlot from '../components/SponsorSlot.astro';
 import { blogHasFiles, publishedPosts } from '../lib/blog';
@@ -92,6 +93,7 @@ const blogPosts = blogHasFiles() ? publishedPosts(await getCollection('blog'), t
       <p class="footer-logo" aria-hidden="true">
         <img src={logo} alt="" width="203" height="203" />
       </p>
+      <InstallApp />
       <p>
         <a class="text-ink underline" href="/communities/">Communities</a>
         <span aria-hidden="true"> · </span>

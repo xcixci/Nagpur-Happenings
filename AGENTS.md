@@ -46,7 +46,8 @@ It lists events. It never sells tickets.
 e.g. NSK for Nashik, so prefixes never clash),
 `whatsapp_number`, `whatsapp_channel_url`, `instagram_url`, `contact_email`,
 `organiser_form_url` (directory sign-up form; empty hides the button), `feed_url`,
-`umami_website_id`, `timezone` (Asia/Kolkata), `theme` overrides, `footer` (the
+`umami_website_id`, `timezone` (Asia/Kolkata), `app_short_name` (the name under the
+home-screen icon, about 12 characters at most; "Happenings" if empty), `theme` overrides, `footer` (the
 "Made by Arinjay" credit and its links only; no "Also by" box).
 
 ## Data
@@ -182,6 +183,11 @@ Rules:
   community signs up, and the privacy notes. Linked from the footer.
 - `/register/` redirects to `organiser_form_url`, so shared sign-up links
   keep working when the form changes.
+- `404.html` (from `src/pages/404.astro`): "Page not found" with links to the calendar,
+  This weekend and Communities. Cloudflare Pages serves it with a 404 status. Without
+  it, Pages would answer every unknown address with the home page and a 200.
+- `/offline/`: shown by the service worker when there is no connection and the page
+  was never opened before. `noindex`, not in the sitemap.
 - `/venues/` and `/venues/<slug>/`: address, a Maps link, and the upcoming and past
   events held there, split in the visitor's browser the same way.
 - `/this-weekend/`: Saturday and Sunday, worked out in the browser like Today, with
@@ -270,7 +276,29 @@ Rules:
   text and icon.
 - Anyone can submit an event through the WhatsApp button, including new or solo
   organisers who aren't in the directory. Their events show the organiser's plain name.
-- PWA: web manifest and home-screen icons only. No push notifications.
+- PWA: web manifest, home-screen icons, a small service worker (`public/sw.js`) and
+  an "Add <city> Happenings to your home screen" box in the footer. On Android the
+  box opens the browser's install prompt (the browser's own prompt is never
+  suppressed); on iPhone, or when there is no prompt, it opens the steps. It is
+  hidden when the site already runs from the home screen. No push notifications.
+
+## Service worker
+- Pages (navigations) are always network first, so new events show up as soon as
+  they are deployed. The last copy of a page is used only offline, then `/offline/`.
+  Never serve HTML cache first.
+- Only `/_astro/` (hashed) and `/fonts/` are cache first. Never touch other sites'
+  requests (Umami, posters, Google, WhatsApp) or anything that isn't GET.
+- When `sw.js` changes, bump `VERSION` in it so old caches are deleted.
+- Emergency switch-off: replace the whole of `public/sw.js` with the lines below and
+  push to `main`. Every visitor's browser clears the caches and drops the worker on
+  its next visit.
+
+  ```js
+  self.addEventListener('install', () => self.skipWaiting());
+  self.addEventListener('activate', (event) => event.waitUntil(
+    caches.keys().then((names) => Promise.all(names.map((name) => caches.delete(name))))
+      .then(() => self.registration.unregister())));
+  ```
 
 ## SEO and sharing
 - JSON-LD: `Event` on event pages (`location` as Place, `organizer` as Organization,
@@ -287,7 +315,9 @@ Rules:
 ## Analytics (Umami)
 Custom events: `register_click`, `share_click`, `whatsapp_click`, `calendar_add`, each
 with `event_id` or `organiser_id`; `notify_interest` with `organiser_id`; `sponsor_click`
-with `sponsor_id`; `channel_click` for the WhatsApp channel button. Nothing personal.
+with `sponsor_id`; `channel_click` for the WhatsApp channel button; `install_click`
+when someone opens the home-screen box and `app_installed` when the browser confirms an
+install. Nothing personal.
 
 ## How to work
 - Small fixes go straight to `main`. Bigger changes go on a branch, are checked on

@@ -487,6 +487,54 @@
   outline-offset: 2px;
 }
 
+.install-app {
+  max-width: 34rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.install-app__summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.install-app__summary::-webkit-details-marker { display: none; }
+
+.install-app__summary::after {
+  content: "";
+  margin-left: auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.install-app[open] .install-app__summary::after { transform: rotate(-135deg); }
+
+.install-app__summary:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 1rem;
+}
+
+.install-app__body {
+  padding: 0 1rem 0.85rem;
+  color: var(--color-moss);
+  line-height: 1.5;
+}
+
+.install-app__body > * + * { margin-top: 0.4rem; }
+.install-app__body strong { color: var(--color-ink); }
+
 .blog-body { margin-top: 1.25rem; }
 .blog-body > * + * { margin-top: 1rem; }
 .blog-body p,
