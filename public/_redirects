@@ -1,0 +1,3 @@
+/organisers /communities/ 301
+/organisers/ /communities/ 301
+/organisers/* /communities/:splat 301

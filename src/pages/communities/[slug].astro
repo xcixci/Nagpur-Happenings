@@ -1,0 +1,225 @@
+---
+import EventSchedule from '../../components/EventSchedule.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import PageBand from '../../components/PageBand.astro';
+import Page from '../../layouts/Page.astro';
+import { eventsFor, usedCategories } from '../../lib/calendar';
+import { categoryIcon } from '../../lib/category-icons';
+import { city } from '../../lib/city';
+import {
+  costScale,
+  meetsLabel,
+  organiserTypeLabel,
+  servesAlcohol,
+  sinceLabel,
+  taglineOf,
+  usualLine,
+  verifiedOrganisers,
+} from '../../lib/directory';
+import { cityToday, httpUrl, linkList, withUtm } from '../../lib/format';
+import { localLogo } from '../../lib/logos';
+import { loadSnapshot } from '../../lib/snapshot';
+
+export function getStaticPaths() {
+  const snap = loadSnapshot();
+  return verifiedOrganisers(snap.organisers).map((organiser) => ({
+    params: { slug: organiser.slug },
+  }));
+}
+
+const slug = Astro.params.slug;
+const snap = loadSnapshot();
+const organiser = verifiedOrganisers(snap.organisers).find((item) => item.slug === slug);
+if (!organiser || !slug) throw new Error('Missing organiser');
+
+const origin = Astro.site?.origin ?? `https://${city.domain}`;
+const pagePath = `/communities/${organiser.slug}/`;
+const pageUrl = new URL(pagePath, origin).href;
+const today = cityToday(city.timezone);
+const events = eventsFor(snap.events, 'organiser_id', organiser.id);
+const categories = usedCategories(snap.categories, events);
+const logo = localLogo(organiser.id);
+const tagline = taglineOf(organiser);
+const type = organiserTypeLabel(organiser.type);
+const since = sinceLabel(organiser.founded);
+const cost = costScale(organiser);
+const alcohol = servesAlcohol(organiser);
+const tags = organiser.tags.slice(0, 5);
+const description = organiser.description.trim();
+const summary = tagline || description.slice(0, 180) || `${organiser.name} in ${city.name}.`;
+const meets = meetsLabel(organiser.meeting_frequency);
+const usual = usualLine(organiser.usual_time);
+const emptyUpcoming = instagramLater(organiser.instagram_url);
+
+function instagramLater(url: string): string {
+  return httpUrl(url)
+    ? 'Nothing listed right now. New meetups are usually announced on their Instagram first.'
+    : 'Nothing listed right now.';
+}
+
+function hostLabel(href: string): string {
+  try {
+    return new URL(href).hostname.replace(/^www\./, '');
+  } catch {
+    return 'Website';
+  }
+}
+
+const links: { href: string; label: string }[] = [];
+const instagram = httpUrl(organiser.instagram_url);
+const whatsapp = httpUrl(organiser.whatsapp_url);
+if (instagram) links.push({ href: instagram, label: 'Instagram' });
+if (whatsapp) links.push({ href: whatsapp, label: 'WhatsApp' });
+for (const href of linkList(organiser.other_links)) {
+  links.push({ href: withUtm(href, city.slug, organiser.slug), label: hostLabel(href) });
+}
+
+const facts: { label: string; value: string; note: string }[] = [];
+if (meets || usual) facts.push({ label: 'Meets', value: meets || usual, note: meets && usual ? usual : '' });
+if (organiser.area) facts.push({ label: 'Area', value: organiser.area, note: '' });
+if (organiser.turnout) facts.push({ label: 'Group size', value: organiser.turnout, note: '' });
+if (cost.mark) facts.push({ label: 'Cost', value: cost.mark, note: cost.detail });
+if (organiser.how_to_join) facts.push({ label: 'How to join', value: organiser.how_to_join, note: '' });
+if (organiser.languages.length) facts.push({ label: 'Languages', value: organiser.languages.join(', '), note: '' });
+const otherLinks = links.filter((link) => link.label !== 'Instagram' && link.label !== 'WhatsApp');
+const founderLabel = organiser.founders.includes(',') || /\band\b/i.test(organiser.founders) ? 'Founders' : 'Founder';
+
+const organization: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: organiser.name,
+  url: pageUrl,
+};
+if (description) organization.description = description;
+else if (tagline) organization.description = tagline;
+if (logo) organization.logo = new URL(logo, origin).href;
+const sameAs = [instagram, whatsapp, ...linkList(organiser.other_links)].filter(Boolean);
+if (sameAs.length) organization.sameAs = sameAs;
+if (organiser.area) {
+  organization.address = {
+    '@type': 'PostalAddress',
+    addressLocality: organiser.area,
+    addressRegion: city.name,
+    addressCountry: 'IN',
+  };
+}
+if (organiser.founders.trim()) organization.founder = { '@type': 'Person', name: organiser.founders.trim() };
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: `${city.name} Happenings`, item: new URL('/', origin).href },
+    { '@type': 'ListItem', position: 2, name: 'Communities', item: new URL('/communities/', origin).href },
+    { '@type': 'ListItem', position: 3, name: organiser.name, item: pageUrl },
+  ],
+};
+---
+
+<Page title={`${organiser.name} · ${city.name} Happenings`} description={summary} canonical={pageUrl} jsonLd={[organization, breadcrumb]} actions>
+  <PageBand>
+    <p class="band-links">
+      <a href="/communities/">← All communities</a>
+    </p>
+    <div class="org-band">
+      <div class="org-logo">
+        {logo ? (
+          <img src={logo} alt="" width="72" height="72" />
+        ) : (
+          <span class="org-logo__icon" set:html={categoryIcon(organiser.category)} />
+        )}
+      </div>
+      <div>
+        <h1 class="page-band__title">{organiser.name}</h1>
+        {(type || since) && <p class="org-band__meta">{[type, since].filter(Boolean).join(' · ')}</p>}
+      </div>
+    </div>
+    {tagline && <p class="org-band__tagline">{tagline}</p>}
+  </PageBand>
+  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+    <button
+      class="btn-yellow btn-yellow--block"
+      type="button"
+      data-notify
+      data-umami-event="notify_interest"
+      data-umami-event-organiser_id={organiser.id}
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"></path>
+        <path d="M9 17v1a3 3 0 0 0 6 0v-1"></path>
+      </svg>
+      Notify me about new events
+    </button>
+    <p class="mt-3 max-w-prose" data-notify-note hidden>
+      Coming soon. Meanwhile, follow our <a class="text-ink underline" href={city.whatsapp_channel_url}>WhatsApp channel</a>.
+    </p>
+    <noscript>
+      <p class="mt-3 max-w-prose">
+        Coming soon. Meanwhile, follow our <a class="text-ink underline" href={city.whatsapp_channel_url}>WhatsApp channel</a>.
+      </p>
+    </noscript>
+    {(instagram || whatsapp) && (
+      <div class="mt-3 flex flex-wrap gap-2">
+        {instagram && <a class="btn-outline" href={instagram} target="_blank" rel="noopener noreferrer">Instagram</a>}
+        {whatsapp && <a class="btn-outline" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp group</a>}
+      </div>
+    )}
+    {facts.length > 0 && (
+      <dl class="org-facts">
+        {facts.map((fact) => (
+          <div>
+            <dt>{fact.label}</dt>
+            <dd>
+              {fact.value}
+              {fact.note && <span>{fact.note}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )}
+    {alcohol && <p class="mt-4"><span class="rounded-full bg-paper-deep px-3 py-1 text-sm font-medium">Alcohol served</span></p>}
+    {tags.length > 0 && (
+      <ul class="mt-4 flex flex-wrap gap-2">
+        {tags.map((tag) => <li class="rounded-full border border-line-strong px-3 py-1 text-sm">{tag}</li>)}
+      </ul>
+    )}
+    {(description || organiser.founders.trim() || organiser.other_cities.trim()) && (
+      <section class="mt-8">
+        <h2 class="font-serif text-2xl font-semibold">About</h2>
+        {description && <p class="mt-3 whitespace-pre-line leading-relaxed">{description}</p>}
+        {organiser.founders.trim() && <p class="mt-3">{founderLabel}: {organiser.founders.trim()}</p>}
+        {organiser.other_cities.trim() && <p class="mt-3">Also in {organiser.other_cities.trim()}</p>}
+      </section>
+    )}
+    {otherLinks.length > 0 && (
+      <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+        {otherLinks.map((link) => (
+          <li><a class="text-ink underline" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a></li>
+        ))}
+      </ul>
+    )}
+
+    <div class="calendar mt-8" data-calendar data-timezone={city.timezone} data-built-today={today}>
+      {events.length > 0 && <FilterBar categories={categories} />}
+      <div data-view data-empty-scope="for this organiser">
+        <EventSchedule
+          events={events}
+          organisers={snap.organisers}
+          venues={snap.venues}
+          cityName={city.name}
+          domain={city.domain}
+          timeZone={city.timezone}
+          upcomingEmpty={emptyUpcoming}
+        />
+        <p class="quiet-line" data-view-empty hidden>Nothing listed for this organiser yet.</p>
+      </div>
+    </div>
+  </main>
+</Page>
+
+<script>
+  import { startCalendar } from '../../scripts/calendar';
+  import { startNotify } from '../../scripts/notify';
+  startCalendar();
+  startNotify();
+</script>

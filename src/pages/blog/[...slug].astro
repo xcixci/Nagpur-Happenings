@@ -1,0 +1,76 @@
+---
+import { getCollection, render } from 'astro:content';
+import Page from '../../layouts/Page.astro';
+import { blogHasFiles, publishedPosts } from '../../lib/blog';
+import { city } from '../../lib/city';
+import { cityToday, longDate } from '../../lib/format';
+
+interface Props {
+  kind: 'index' | 'post';
+  id?: string;
+}
+
+export async function getStaticPaths() {
+  if (!blogHasFiles()) return [];
+  const posts = publishedPosts(await getCollection('blog'), cityToday(city.timezone));
+  if (posts.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { kind: 'index' } },
+    ...posts.map((post) => ({ params: { slug: post.id }, props: { kind: 'post', id: post.id } })),
+  ];
+}
+
+const today = cityToday(city.timezone);
+const posts = blogHasFiles() ? publishedPosts(await getCollection('blog'), today) : [];
+const { kind, id } = Astro.props;
+const post = kind === 'post' ? posts.find((item) => item.id === id) : undefined;
+if (kind === 'post' && !post) throw new Error('Missing blog post');
+const rendered = post ? await render(post) : null;
+const { Content } = rendered ?? {};
+const origin = Astro.site?.origin ?? `https://${city.domain}`;
+const pagePath = post ? `/blog/${post.id}/` : '/blog/';
+const pageUrl = new URL(pagePath, origin).href;
+const title = post ? `${post.data.title} · ${city.name} Happenings` : `Blog · ${city.name} Happenings`;
+const description = post ? post.data.description : `Notes from ${city.name} Happenings.`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: `${city.name} Happenings`, item: new URL('/', origin).href },
+    { '@type': 'ListItem', position: 2, name: 'Blog', item: new URL('/blog/', origin).href },
+    ...(post
+      ? [{ '@type': 'ListItem', position: 3, name: post.data.title, item: pageUrl }]
+      : []),
+  ],
+};
+---
+
+<Page title={title} description={description} canonical={pageUrl} jsonLd={[jsonLd]} bandTitle={post ? post.data.title : 'Blog'}>
+  {post && (
+    <p slot="band-links" class="band-links">
+      <a href="/blog/">← Blog</a>
+    </p>
+  )}
+  <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+    {post && Content ? (
+      <article>
+        <p class="text-moss">{longDate(post.data.date)}</p>
+        <div class="blog-body">
+          <Content />
+        </div>
+      </article>
+    ) : (
+      <ul>
+        {posts.map((item) => (
+            <li class="border-t border-line py-4">
+              <a class="text-ink no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" href={`/blog/${item.id}/`}>
+                <span class="block font-serif text-2xl font-semibold leading-tight">{item.data.title}</span>
+                <span class="mt-1 block text-sm text-moss">{longDate(item.data.date)}</span>
+                <span class="mt-2 block leading-relaxed">{item.data.description}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+    )}
+  </main>
+</Page>

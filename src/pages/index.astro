@@ -1,0 +1,26 @@
+---
+import CalendarHome from '../components/CalendarHome.astro';
+import Page from '../layouts/Page.astro';
+import { city } from '../lib/city';
+import { loadSnapshot } from '../lib/snapshot';
+
+const snap = loadSnapshot();
+const title = `${city.name} Happenings`;
+const description = `A calendar of book clubs, workshops, meetups and community events in ${city.name}.`;
+---
+
+<Page title={title} description={description} actions>
+  <script is:inline slot="head">
+    (function () {
+      var match = /^#event=([A-Za-z0-9]+-\d+)$/.exec(location.hash);
+      if (match) location.replace('/e/' + match[1] + '/');
+    })();
+  </script>
+  <CalendarHome
+    events={snap.events}
+    days={snap.days}
+    organisers={snap.organisers}
+    venues={snap.venues}
+    categories={snap.categories}
+  />
+</Page>

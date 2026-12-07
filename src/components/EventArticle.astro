@@ -1,0 +1,192 @@
+---
+import DateBadge from './DateBadge.astro';
+import EventMedia from './EventMedia.astro';
+import Icon from './Icon.astro';
+import { categoryIcon } from '../lib/category-icons';
+import type { EventPageModel } from '../lib/format';
+
+interface Props {
+  model: EventPageModel;
+  cityName: string;
+}
+
+const { model, cityName } = Astro.props;
+const solid =
+  'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-ink px-4 font-medium text-on-ink no-underline hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-auto';
+---
+
+<article class:list={['mx-auto w-full max-w-5xl lg:px-4 lg:py-10', model.media.mode === 'strip' ? 'is-strip' : 'lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-10']}>
+  <EventMedia
+    mode={model.media.mode}
+    src={model.media.src}
+    alt={model.media.alt}
+    logo={model.media.logo}
+    logoAlt={model.media.logoAlt}
+    tile={model.media.tile}
+    quiet={model.quiet}
+    frameClass="lg:rounded-lg"
+    icon={model.quiet ? '' : categoryIcon(model.event.category)}
+  />
+
+  <div class="min-w-0 px-4 py-6 lg:px-0 lg:py-0">
+    <p class="mb-3">
+      <a class="text-sm text-ink underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" href={model.dayPath}>← {model.dayBack}</a>
+    </p>
+    {model.categoryLine && <p class="text-sm font-semibold tracking-wide text-moss">{model.categoryLine}</p>}
+    {(model.featured || model.alcohol || model.who.length > 0) && (
+      <ul class="mt-3 flex flex-wrap gap-2">
+        {model.featured && <li class="rounded-full bg-paper-deep px-3 py-1 text-sm font-medium">Featured</li>}
+        {model.alcohol && <li class="rounded-full bg-paper-deep px-3 py-1 text-sm font-medium">Alcohol served</li>}
+        {model.who.map((tag) => <li class="rounded-full bg-paper-deep px-3 py-1 text-sm">{tag}</li>)}
+      </ul>
+    )}
+    <div class="event-heading">
+      {model.badge.day && (
+        <DateBadge weekday={model.badge.weekday} day={model.badge.day} month={model.badge.month} quiet={model.quiet} />
+      )}
+      <h1 class:list={['font-serif text-3xl font-semibold leading-tight text-balance sm:text-4xl', model.cancelled && 'text-moss line-through decoration-2']}>
+        {model.event.title}
+      </h1>
+    </div>
+    {model.cancelled && <p class="mt-3 font-medium">This event has been cancelled.</p>}
+    {model.ended && <p class="mt-3 text-moss">This event has ended.</p>}
+    {model.lede && <p class="mt-4 whitespace-pre-line text-lg leading-relaxed">{model.lede}</p>}
+
+    <dl class="mt-6 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-4">
+      <dt class="text-moss">When</dt>
+      <dd>
+        <p>{model.whenDate}</p>
+        {model.whenTime && <p>{model.whenTime}</p>}
+        {model.dayLabel && <p class="text-moss">{model.dayLabel}</p>}
+      </dd>
+      {(model.whereName || model.whereLine) && (
+        <>
+          <dt class="text-moss">Where</dt>
+          <dd>
+            {model.whereName && (
+              <p>
+                {model.venueHref ? <a class="text-ink underline" href={model.venueHref}>{model.whereName}</a> : model.whereName}
+              </p>
+            )}
+            {model.whereLine && <p>{model.whereLine}</p>}
+            {model.address && <p>{model.address}</p>}
+            {model.mapsHref && (
+              <p class="mt-1">
+                <a class="text-ink underline" href={model.mapsHref} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+              </p>
+            )}
+          </dd>
+        </>
+      )}
+      {model.entry && (
+        <>
+          <dt class="text-moss">Entry</dt>
+          <dd>{model.entry}</dd>
+        </>
+      )}
+      {(model.organiserName || model.contact) && (
+        <>
+          <dt class="text-moss">Organiser</dt>
+          <dd>
+            {model.organiserName && (
+              <p>
+                {model.organiserHref ? <a class="text-ink underline" href={model.organiserHref}>{model.organiserName}</a> : model.organiserName}
+              </p>
+            )}
+            {model.contact && (
+              <p class="mt-1 break-words">
+                {model.contact.href
+                  ? <a class="text-ink underline" href={model.contact.href} target={model.contact.external ? '_blank' : undefined} rel={model.contact.external ? 'noopener noreferrer' : undefined}>{model.contact.label}</a>
+                  : model.contact.label}
+              </p>
+            )}
+          </dd>
+        </>
+      )}
+    </dl>
+
+    <div class="mt-6 flex flex-col items-start gap-2 border-t border-line pt-5">
+      {model.registration && (
+        <a class={solid} href={model.registration.href} target="_blank" rel="noopener noreferrer" data-umami-event="register_click" data-umami-event-event_id={model.event.id}>
+          {model.registrationKind === 'instagram' && <Icon name="instagram" />}
+          {model.registrationKind === 'whatsapp' && <Icon name="whatsapp" />}
+          {model.registration.label}
+        </a>
+      )}
+      {model.registrationNote && <p>{model.registrationNote}</p>}
+      <div class="flex flex-wrap gap-2">
+        <a class="btn-outline" href={model.whatsappHref} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_click" data-umami-event-event_id={model.event.id}>
+          <Icon name="whatsapp" />
+          Share on WhatsApp
+        </a>
+        <button
+          class="btn-outline"
+          type="button"
+          hidden
+          data-native-share
+          data-share-title={model.shareTitle}
+          data-share-text={model.shareBody}
+          data-share-url={model.pageUrl}
+          data-umami-event="share_click"
+          data-umami-event-event_id={model.event.id}
+        >
+          <Icon name="share" />
+          Share
+        </button>
+      </div>
+      {model.canCalendar && (
+        <details class="w-full">
+          <summary class="btn-outline">
+            <Icon name="calendar" />
+            Add to calendar
+          </summary>
+          <div class="mt-2 flex flex-col items-start gap-2">
+            <a class="btn-outline" href={model.googleHref} target="_blank" rel="noopener noreferrer" data-umami-event="calendar_add" data-umami-event-event_id={model.event.id}>
+              Google Calendar
+            </a>
+            <a class="btn-outline" href={model.icsPath} download={`${model.event.slug}.ics`} data-umami-event="calendar_add" data-umami-event-event_id={model.event.id}>
+              Apple, Outlook or Proton (.ics)
+            </a>
+          </div>
+        </details>
+      )}
+    </div>
+
+    {model.showAbout && (
+      <div class="mt-8 border-t border-line pt-5">
+        <h2 class="font-serif text-2xl font-semibold">About this event</h2>
+        {model.about.map((paragraph) => <p class="mt-3 whitespace-pre-line leading-relaxed">{paragraph}</p>)}
+      </div>
+    )}
+
+    <p class="mt-8 max-w-prose text-sm leading-relaxed text-moss">
+      Listed for information only. {cityName} Happenings does not organise this event or handle bookings and payments.
+      Details can change, so confirm with the organiser before you go.
+    </p>
+  </div>
+</article>
+
+<style>
+  @media (max-width: 1023px) {
+    article { padding-top: 1rem; }
+  }
+  @media (min-width: 1024px) {
+    article.is-strip { display: block; }
+  }
+  .event-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 0.75rem;
+  }
+  .event-heading h1 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+</style>
+
+<script>
+  import { startEventPage } from '../scripts/event-page';
+  startEventPage();
+</script>

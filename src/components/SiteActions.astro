@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import { city } from '../lib/city';
+import { httpUrl } from '../lib/format';
+
+interface Props {
+  placement: 'fixed' | 'pill';
+}
+
+const { placement } = Astro.props;
+const channelHref = httpUrl(city.whatsapp_channel_url);
+---
+
+{placement === 'fixed' && channelHref && (
+  <div class="action-bar action-bar--fixed">
+    <a class="action-bar__btn" href={channelHref} target="_blank" rel="noopener noreferrer" data-umami-event="channel_click">
+      <Icon name="whatsapp" />
+      Get weekly events on WhatsApp
+    </a>
+  </div>
+)}
+
+{placement === 'pill' && channelHref && (
+  <a class="submit-pill" href={channelHref} target="_blank" rel="noopener noreferrer" data-umami-event="channel_click">
+    <Icon name="whatsapp" />
+    Get weekly events on WhatsApp
+  </a>
+)}
