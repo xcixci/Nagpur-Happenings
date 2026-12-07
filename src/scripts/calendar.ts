@@ -399,8 +399,21 @@ function syncEnded(root: HTMLElement, timeZone: string, now: Date): void {
       start_time: card.dataset.start || '',
       end_time: card.dataset.end || '',
     }, timeZone, now);
-    const label = card.querySelector<HTMLElement>('[data-ended]');
-    if (label) label.hidden = !ended;
+    let label = card.querySelector<HTMLElement>('[data-ended]');
+    if (!ended) {
+      label?.remove();
+      return;
+    }
+    if (label) {
+      label.hidden = false;
+      return;
+    }
+    label = document.createElement('p');
+    label.className = 'text-sm text-moss';
+    label.dataset.ended = '';
+    label.textContent = 'Ended';
+    const anchor = card.querySelector('.event-card__featured, .event-card__title');
+    anchor?.before(label);
   });
 }
 

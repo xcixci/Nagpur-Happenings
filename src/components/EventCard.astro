@@ -71,7 +71,7 @@ const href = `/events/${event.slug}/`;
       </p>
     )}
     {cancelled && <p class="text-sm font-medium">Cancelled</p>}
-    <p class="text-sm text-moss" data-ended hidden={!ended}>Ended</p>
+    {ended && <p class="text-sm text-moss" data-ended>Ended</p>}
     {event.featured && !cancelled && !quiet && <p class="event-card__featured text-sm font-medium">Featured</p>}
     <a class:list={['event-card__title font-serif text-xl font-semibold leading-tight line-clamp-2', cancelled && 'text-moss line-through decoration-2']} href={href}>
       {event.title}
