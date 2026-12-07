@@ -193,15 +193,45 @@
   height: 3.1640625rem;
 }
 
-.footer-logo {
-  width: 7.5rem;
-  aspect-ratio: 640 / 788;
-  overflow: hidden;
-  position: relative;
-  margin: 0;
+.site-footer {
+  background: var(--color-ink);
+  color: var(--color-on-ink);
 }
 
-.footer-logo img {
+.site-footer a {
+  color: var(--color-on-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.site-footer a:hover,
+.site-footer a:focus-visible {
+  color: #fff;
+}
+
+.site-footer a:focus-visible {
+  outline: 2px solid var(--color-on-ink);
+  outline-offset: 2px;
+}
+
+.footer-logo {
+  box-sizing: border-box;
+  width: 10rem;
+  margin: 0;
+  padding: 0.4rem 0.45rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--color-paper);
+}
+
+.footer-logo__mark {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 640 / 788;
+  overflow: hidden;
+}
+
+.footer-logo__mark img {
   position: absolute;
   width: calc(100% * 1080 / 640);
   max-width: none;
@@ -378,17 +408,27 @@
   color: var(--color-on-ink);
 }
 
-.community-box .btn-outline {
-  border-color: var(--color-on-ink);
-  background: transparent;
+.community-box .btn-yellow {
+  background: var(--color-ink);
   color: var(--color-on-ink);
+}
+
+.community-box .btn-yellow:hover {
+  filter: none;
+  background: var(--color-ink-hover);
+}
+
+.community-box .btn-outline {
+  border-color: var(--color-ink);
+  background: transparent;
+  color: var(--color-ink);
 }
 
 .community-box .btn-outline:hover,
 .community-box .btn-outline:focus-visible {
-  background: var(--color-on-ink);
-  border-color: var(--color-on-ink);
-  color: var(--color-ink);
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-on-ink);
 }
 
 .org-band {

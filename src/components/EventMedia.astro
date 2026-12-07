@@ -15,6 +15,7 @@ interface Props {
   category?: string;
   tone?: 'category' | '';
   fallback?: 'tile' | 'strip' | '';
+  fill?: 'cover' | '';
 }
 
 const {
@@ -31,9 +32,11 @@ const {
   category = '',
   tone = '',
   fallback = '',
+  fill = '',
 } = Astro.props;
 const showPoster = Boolean(src) && (mode === 'poster' || mode === 'logo');
 const tileLogo = Boolean(logo) && mode !== 'logo';
+const cardPoster = showPoster && size === 'card' && mode === 'poster';
 ---
 
 <div
@@ -46,8 +49,13 @@ const tileLogo = Boolean(logo) && mode !== 'logo';
   data-category={category || undefined}
   data-tone={tone || undefined}
   data-icon={icon ? '' : undefined}
+  data-fill={fill || undefined}
   style={tone === 'category' ? `--jaali: url('${jaali}')` : undefined}
 >
+  {cardPoster && (
+    <img class="frame__blur" src={src} alt="" aria-hidden="true" referrerpolicy="no-referrer" />
+  )}
+  {cardPoster && <span class="frame__shade" aria-hidden="true" />}
   {showPoster && (
     <img class="frame__img" src={src} alt={alt} data-poster referrerpolicy="no-referrer" />
   )}
@@ -61,6 +69,8 @@ const tileLogo = Boolean(logo) && mode !== 'logo';
 <style>
   .frame { background: #0e451c; }
   .frame[data-quiet] { background: #2a2725; }
+  .frame[data-fill="cover"] { background: transparent; }
+  .frame[data-size="card"][data-mode="poster"] { contain: paint; }
   .frame[data-tone="category"][data-mode="tile"],
   .frame[data-tone="category"][data-mode="strip"] {
     background: var(--cat, #0e451c);
@@ -75,10 +85,31 @@ const tileLogo = Boolean(logo) && mode !== 'logo';
     opacity: 0.12;
     pointer-events: none;
   }
-  .frame__img {
+  .frame__blur {
+    position: absolute;
+    z-index: 0;
+    left: -20%;
+    top: -20%;
+    width: 140%;
+    height: 140%;
+    max-width: none;
+    object-fit: cover;
+    object-position: center;
+    filter: blur(20px);
+    transform: translateZ(0);
+    pointer-events: none;
+  }
+  .frame__shade {
     position: absolute;
     inset: 0;
     z-index: 1;
+    background: rgb(0 0 0 / 0.28);
+    pointer-events: none;
+  }
+  .frame__img {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
     width: 100%;
     height: 100%;
     max-width: none;
@@ -86,7 +117,7 @@ const tileLogo = Boolean(logo) && mode !== 'logo';
     object-fit: contain;
     object-position: center;
   }
-  .frame[data-size="card"][data-mode="poster"] .frame__img {
+  .frame[data-fill="cover"] .frame__img {
     object-fit: cover;
   }
   .frame__logo {
@@ -102,8 +133,14 @@ const tileLogo = Boolean(logo) && mode !== 'logo';
     object-position: center;
   }
   .frame[data-mode="tile"] .frame__logo,
-  .frame[data-mode="strip"] .frame__logo {
+  .frame[data-mode="strip"] .frame__logo,
+  .frame[data-fill="cover"] .frame__logo {
     display: block;
+  }
+  .frame[data-fill="cover"] .frame__logo {
+    padding: 0;
+    object-fit: cover;
+    z-index: 2;
   }
   .frame__tile {
     display: none;

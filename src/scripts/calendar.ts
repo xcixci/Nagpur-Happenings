@@ -28,6 +28,15 @@ function watchFrames(root: ParentNode): void {
       watchImage(img, () => {
         if (!img.isConnected) return;
         img.remove();
+        frame.querySelector('.frame__blur')?.remove();
+        frame.querySelector('.frame__shade')?.remove();
+        const logoLeft = frame.querySelector<HTMLImageElement>('[data-logo-img]');
+        if (logoLeft?.getAttribute('src')) {
+          frame.dataset.mode = 'logo';
+          frame.dataset.fill = 'cover';
+          return;
+        }
+        delete frame.dataset.fill;
         frame.dataset.mode = frame.dataset.fallback || 'tile';
       });
     }
@@ -36,6 +45,9 @@ function watchFrames(root: ParentNode): void {
       watchImage(logo, () => {
         if (!logo.isConnected) return;
         logo.remove();
+        if (frame.querySelector('[data-poster]')) return;
+        delete frame.dataset.fill;
+        frame.dataset.mode = frame.dataset.fallback || 'tile';
       });
     }
   });

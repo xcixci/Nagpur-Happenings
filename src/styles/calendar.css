@@ -823,8 +823,8 @@ body.filter-sheet-open { overflow: hidden; }
   margin-top: 1.25rem;
   padding: 1.15rem 1.15rem 1.25rem;
   border-radius: 1rem;
-  background: var(--color-ink);
-  color: var(--color-on-ink);
+  background: var(--color-yellow);
+  color: var(--color-ink);
   text-align: left;
 }
 
