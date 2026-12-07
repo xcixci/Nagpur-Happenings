@@ -183,6 +183,7 @@ body.filter-sheet-open { overflow: hidden; }
   height: 1.35rem;
   flex: none;
   place-items: center;
+  color: var(--cat, var(--color-ink));
 }
 
 .filter-option__icon svg {
@@ -569,12 +570,12 @@ body.filter-sheet-open { overflow: hidden; }
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;
-  background: var(--color-ink);
+  background: var(--cat, var(--color-ink));
 }
 
 .dot--cancelled {
   background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--color-moss);
+  box-shadow: inset 0 0 0 1.5px var(--cat, var(--color-moss));
 }
 
 .chip {
@@ -586,16 +587,23 @@ body.filter-sheet-open { overflow: hidden; }
   min-width: 0;
   padding: 0.22rem 0.4rem 0.14rem;
   border: 0;
-  border-left: 3px solid var(--color-ink);
+  border-left: 3px solid var(--cat, var(--color-ink));
   border-radius: 3px;
-  background: color-mix(in srgb, var(--color-ink) 8%, var(--color-paper));
+  background: color-mix(in srgb, var(--cat, var(--color-ink)) 11%, var(--color-paper));
   color: var(--color-ink);
   font: 400 0.8125rem/1.25 var(--font-sans);
   text-align: left;
   text-decoration: none;
 }
 
-.chip:hover { background: color-mix(in srgb, var(--color-ink) 14%, var(--color-paper)); }
+.chip:hover { background: color-mix(in srgb, var(--cat, var(--color-ink)) 17%, var(--color-paper)); }
+
+.day--past .chip {
+  background: color-mix(in srgb, var(--cat, var(--color-ink)) 6%, var(--color-paper));
+  color: var(--color-moss);
+}
+
+.day--past .chip:hover { background: color-mix(in srgb, var(--cat, var(--color-ink)) 17%, var(--color-paper)); }
 
 .chip:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 1px; }
 
@@ -617,8 +625,10 @@ body.filter-sheet-open { overflow: hidden; }
 
 .chip--featured .chip__title { font-weight: 600; }
 
-.chip--cancelled {
-  border-left-color: var(--color-moss);
+.chip--cancelled,
+.chip--cancelled:hover,
+.day--past .chip--cancelled,
+.day--past .chip--cancelled:hover {
   background: var(--color-paper-deep);
   color: var(--color-moss);
 }
@@ -746,7 +756,7 @@ body.filter-sheet-open { overflow: hidden; }
     box-shadow: inset 0 0 0 1px var(--color-ink);
   }
 
-  .agenda { display: none !important; }
+  .calendar:not([data-home]) .agenda { display: none !important; }
 }
 
 @media (min-width: 720px) {
@@ -919,4 +929,8 @@ body.filter-sheet-open { overflow: hidden; }
   .home-aside { display: block; }
 
   .home-follow { display: none !important; }
+
+  .home-month .agenda-days .event-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -148,10 +148,10 @@ const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
   <p class="month-empty" data-month-empty data-month-label={name} hidden></p>
   {home && <p class="home-hint">Tap any date to see its full list.</p>}
   <div class="agenda">
-    <details class="earlier" data-earlier data-month-name={name} hidden={parts.earlier.length === 0}>
+    <details class="earlier" data-earlier data-month-name={name} hidden={earlierCount === 0}>
       <summary data-earlier-summary>Earlier in {name} · {earlierCount === 1 ? '1 event' : `${earlierCount} events`}</summary>
       <ol class="agenda-days" data-earlier-list>
-        {parts.earlier.map((day) => (
+        {parts.earlier.filter((day) => day.events.length > 0).map((day) => (
           <AgendaDay
             date={day.date}
             names={day.names}
@@ -167,8 +167,13 @@ const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
         ))}
       </ol>
     </details>
-    <ol class="agenda-days" data-later-list hidden={home}>
-      {parts.later.map((day) => (
+    {home && (
+      <p class="home-empty" data-today-empty hidden={!today.startsWith(key) || parts.later.some((day) => day.date === today && day.events.length > 0)}>
+        Nothing listed today
+      </p>
+    )}
+    <ol class="agenda-days" data-later-list>
+      {parts.later.filter((day) => day.events.length > 0).map((day) => (
         <AgendaDay
           date={day.date}
           names={day.names}

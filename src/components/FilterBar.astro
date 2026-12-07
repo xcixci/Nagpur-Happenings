@@ -37,7 +37,7 @@ const plural = noun === 'community' ? 'communities' : `${noun}s`;
           <p class="filter-group__label" id="filter-categories">Categories</p>
           <div role="group" aria-labelledby="filter-categories">
             {categories.map((category) => (
-              <label class="filter-option">
+              <label class="filter-option" data-category={category}>
                 <input class="filter-check" type="checkbox" data-filter-cat={category} />
                 {categoryIcon(category) && (
                   <span class="filter-option__icon" set:html={categoryIcon(category)} aria-hidden="true" />

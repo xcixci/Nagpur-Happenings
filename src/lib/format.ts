@@ -340,7 +340,7 @@ export function eventPageModel(input: {
   const logo = organiserLogo(event, input.organisers);
   const date = parseIso(event.date);
   const tile = quiet && date ? `${date.day} ${MONTHS[date.month - 1]}` : event.category || 'Event';
-  const mode = poster ? 'poster' : logo ? 'logo' : 'strip';
+  const mode = poster ? 'poster' : quiet ? (logo ? 'logo' : 'strip') : logo ? 'tile' : 'strip';
   const venue = event.venue_id ? input.venues.find((item) => item.id === event.venue_id) : undefined;
   const profile = organiserProfile(input.organisers, event.organiser_id);
   const organiserHref = profile ? `/communities/${profile.slug}/` : '';
@@ -391,9 +391,9 @@ export function eventPageModel(input: {
     },
     media: {
       mode,
-      src: poster || logo,
-      alt: poster ? `Poster for ${event.title}` : logo ? `${event.organiser_name || 'Organiser'} logo` : '',
-      logo: poster && logo ? logo : '',
+      src: poster ? poster : mode === 'logo' ? logo : '',
+      alt: poster ? `Poster for ${event.title}` : mode === 'logo' ? `${event.organiser_name || 'Organiser'} logo` : '',
+      logo,
       logoAlt: `${event.organiser_name || 'Organiser'} logo`,
       tile,
     },

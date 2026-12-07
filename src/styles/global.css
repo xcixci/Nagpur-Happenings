@@ -19,6 +19,28 @@
   --color-on-ink-soft: #d9d6be;
 }
 
+:root {
+  --category-books-literature: #A63A2A;
+  --category-games-quizzing-pop-culture: #2F5E8C;
+  --category-arts-culture-heritage: #76408F;
+  --category-music-comedy-open-mics: #8A6000;
+  --category-tech-science-business: #1D7369;
+  --category-social-impact-families: #B0386E;
+  --category-sports-fitness-outdoors: #3B7527;
+  --category-food-lifestyle-hobbies: #A84F14;
+  --category-spirituality-mindfulness: #5C5A8F;
+}
+
+[data-category="Books & Literature"] { --cat: var(--category-books-literature); }
+[data-category="Games, Quizzing & Pop Culture"] { --cat: var(--category-games-quizzing-pop-culture); }
+[data-category="Arts, Culture & Heritage"] { --cat: var(--category-arts-culture-heritage); }
+[data-category="Music, Comedy & Open Mics"] { --cat: var(--category-music-comedy-open-mics); }
+[data-category="Tech, Science & Business"] { --cat: var(--category-tech-science-business); }
+[data-category="Social, Impact & Families"] { --cat: var(--category-social-impact-families); }
+[data-category="Sports, Fitness & Outdoors"] { --cat: var(--category-sports-fitness-outdoors); }
+[data-category="Food, Lifestyle & Hobbies"] { --cat: var(--category-food-lifestyle-hobbies); }
+[data-category="Spirituality & Mindfulness"] { --cat: var(--category-spirituality-mindfulness); }
+
 /* Devanagari, then Latin Extended (rupee sign), then Latin. */
 @font-face {
   font-family: "Eczar";
