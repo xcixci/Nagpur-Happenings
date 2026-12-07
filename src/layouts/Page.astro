@@ -110,6 +110,8 @@ const blogPosts = blogHasFiles() ? publishedPosts(await getCollection('blog'), t
             <a class="text-ink underline" href={pastHref}>Past events</a>
           </>
         )}
+        <span aria-hidden="true"> · </span>
+        <a class="text-ink underline" href="/about/">About</a>
         {blogPosts.length > 0 && (
           <>
             <span aria-hidden="true"> · </span>

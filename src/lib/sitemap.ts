@@ -17,7 +17,7 @@ import { loadSnapshot } from './snapshot.ts';
 export async function publicPaths(): Promise<string[]> {
   const snap = loadSnapshot();
   const today = cityToday(city.timezone);
-  const paths = ['/', '/this-weekend/', '/communities/', '/venues/'];
+  const paths = ['/', '/this-weekend/', '/communities/', '/venues/', '/about/'];
 
   for (const organiser of verifiedOrganisers(snap.organisers)) {
     paths.push(`/communities/${organiser.slug}/`);

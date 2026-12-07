@@ -3,9 +3,6 @@
 Read this before every task. If a request conflicts with these rules, stop and ask.
 If a request is ambiguous, ask one question instead of guessing.
 
-Work only on the `v2` branch. `legacy/` is the v1 site, kept for reference: read it to
-port features, never edit it. It is deleted at launch.
-
 ## What this is
 A free events calendar for one city at a time: nagpurhappenings.in first, more cities
 later, plus a national hub that lists the cities. It helps small communities (book clubs,
@@ -24,11 +21,16 @@ It lists events. It never sells tickets.
 - Astro with static output. Every page shows its full content with JavaScript turned off.
 - Tailwind CSS v4. Brand values live only in the theme tokens.
 - Small islands of plain JS for filters, share and add-to-calendar. No React unless asked.
-- Hosting: Cloudflare Pages. GitHub Actions builds on every push and every hour
-  (to pick up new events), then deploys with Wrangler.
-- Step 7 must rebuild the site every day just after midnight IST, so the
-  no-JavaScript calendar matches the day in Asia/Kolkata. With JavaScript, today
-  is worked out in the visitor's browser.
+- Hosting: Cloudflare Pages. `.github/workflows/deploy.yml` builds on every push
+  to any branch, on the schedule below, and from the Run workflow button, then
+  deploys with Wrangler. `--branch` is that branch's name. `main` is production
+  (nagpurhappenings.in). Any other branch is a preview at
+  `<branch>.nagpur-happenings.pages.dev`. A scheduled run builds `main`.
+  Runs of the same branch wait for each other. Different branches can run together.
+- The schedule rebuilds every day at 00:05 IST, so the no-JavaScript calendar
+  matches the day in Asia/Kolkata, and every 3 hours to pick up new events.
+  With JavaScript, today is worked out in the visitor's browser. GitHub runs
+  the schedule from the repository's default branch, which is `main`.
 - Analytics: Umami, website ID from the city config.
 
 ## One codebase, many cities
@@ -176,7 +178,9 @@ Rules:
   ("Paid meetups about ₹200" on the profile), ₹ under ₹300, ₹₹ under ₹1,000, and
   ₹₹₹ from ₹1,000. Directory cards show only the symbol. With nothing upcoming:
   "Nothing listed right now. New meetups are usually announced on their Instagram first."
-- `/register/` redirects to `organiser_form_url` (in v1 and v2), so shared sign-up links
+- `/about/`: what the calendar lists, how to submit an event on WhatsApp, how a
+  community signs up, and the privacy notes. Linked from the footer.
+- `/register/` redirects to `organiser_form_url`, so shared sign-up links
   keep working when the form changes.
 - `/venues/` and `/venues/<slug>/`: address, a Maps link, and the upcoming and past
   events held there, split in the visitor's browser the same way.
@@ -286,6 +290,8 @@ with `event_id` or `organiser_id`; `notify_interest` with `organiser_id`; `spons
 with `sponsor_id`; `channel_click` for the WhatsApp channel button. Nothing personal.
 
 ## How to work
+- Small fixes go straight to `main`. Bigger changes go on a branch, are checked on
+  its preview, then merged.
 - Before any change bigger than a small fix: state its size (small/medium/large) and
   rough time, offer the cheapest option, and wait for a go-ahead.
 - No new dependency without saying why.

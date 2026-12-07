@@ -1,15 +1,15 @@
-# Preview of the v2 site on Cloudflare Pages.
-# Uploads dist/ to project nagpur-happenings on branch v2. With the project's
-# production branch left as main, that upload stays a preview.
-#
-# GitHub runs the schedule only once v2 is the repository's default branch.
-# Until then, push to v2, or use Actions → Preview on Cloudflare → Run workflow
-# and pick branch v2.
-name: Preview on Cloudflare
+# Deploy the site to Cloudflare Pages.
+# main is production (nagpurhappenings.in). Any other branch is a preview at
+# <branch>.nagpur-happenings.pages.dev.
+# A scheduled run builds main. The schedule runs from the repository's default
+# branch, so that branch needs to be main after launch.
+# Runs on the same branch wait for each other. Different branches can run together.
+name: Deploy
 
 on:
   push:
-    branches: [v2]
+    branches:
+      - '**'
   schedule:
     # 18:35 UTC is 00:05 IST, so the no-JavaScript calendar matches the new day.
     - cron: '35 18 * * *'
@@ -21,8 +21,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-preview
-  cancel-in-progress: true
+  group: deploy-${{ github.event_name == 'schedule' && 'main' || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -30,8 +30,11 @@ jobs:
     timeout-minutes: 30
     env:
       CITY: nagpur
+      DEPLOY_BRANCH: ${{ github.event_name == 'schedule' && 'main' || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.ref }}
 
       - name: Check Cloudflare secrets
         env:
@@ -82,15 +85,20 @@ jobs:
           fi
           exit "$status"
 
-      - name: Deploy preview
+      - name: Record commit
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy
         id: deploy
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=nagpur-happenings --branch=v2 --commit-hash=${{ github.sha }} --commit-dirty=true
+          command: pages deploy dist --project-name=nagpur-happenings --branch=${{ env.DEPLOY_BRANCH }} --commit-hash=${{ steps.commit.outputs.sha }} --commit-dirty=true
 
-      - name: Preview URL
+      - name: Deployment URL
         run: |
+          echo "Branch: ${{ env.DEPLOY_BRANCH }}"
           echo "Deployment: ${{ steps.deploy.outputs.deployment-url }}"
-          echo "Preview: ${{ steps.deploy.outputs.pages-deployment-alias-url }}"
+          echo "Alias: ${{ steps.deploy.outputs.pages-deployment-alias-url }}"

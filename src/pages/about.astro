@@ -1,0 +1,51 @@
+---
+import Page from '../layouts/Page.astro';
+import { city } from '../lib/city';
+import { submitEventHref } from '../lib/format';
+
+const origin = Astro.site?.origin ?? `https://${city.domain}`;
+const pageUrl = new URL('/about/', origin).href;
+const title = `About · ${city.name} Happenings`;
+const description = `${city.name} Happenings is an independent calendar of offline things to do in ${city.name}.`;
+const submitHref = submitEventHref(city.name, city.whatsapp_number);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: `${city.name} Happenings`, item: new URL('/', origin).href },
+    { '@type': 'ListItem', position: 2, name: 'About', item: pageUrl },
+  ],
+};
+---
+
+<Page title={title} description={description} canonical={pageUrl} jsonLd={[jsonLd]} actions bandTitle={`About ${city.name} Happenings`}>
+  <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+    <div class="blog-body">
+      <p>{city.name} Happenings is an independent calendar of offline things to do in {city.name}: book clubs, board-game and chess meetups, open mics, theatre, music, workshops, talks, walks and community gatherings.</p>
+      <p>
+        Organisers submit their events on {submitHref ? (
+          <a href={submitHref} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_click">WhatsApp</a>
+        ) : 'WhatsApp'}, not through a form, and each one is reviewed before it is listed. Details can change, so check with the organiser before you head out.
+      </p>
+      <p>It starts at Zero Mile, in the Orange City and Tiger Capital of India. {city.name} first, more cities soon.</p>
+
+      <h2>What gets listed</h2>
+      <ul>
+        <li>Events in {city.name} that anyone can turn up to, with a date, a place (or an online link) and a way to join.</li>
+        <li>Book clubs, quizzes, games, workshops, walks, talks, performances, markets and community meetups. Free and paid.</li>
+        <li>Not listed: courses and admissions, product sales and offers, or anything without a date.</li>
+        <li>Every submission is checked before it goes live. We may shorten or correct details, or decline a listing.</li>
+        <li>Organisers are responsible for their events. Please confirm details with them before you go or pay.</li>
+      </ul>
+
+      <h2>Privacy</h2>
+      <ul>
+        <li>You don't need an account or a login to browse.</li>
+        <li>Visits and clicks are counted with Umami, which doesn't use cookies or follow you across other websites.</li>
+        <li>The number you message us from stays private, unless you ask us to show it as the event's contact.</li>
+        <li>Communities sign up through <a href="/register/">/register/</a>, a Google Form, which asks you to sign in with Google.</li>
+        <li>To change or remove anything you've sent, email <a href={`mailto:${city.contact_email}`}>{city.contact_email}</a>.</li>
+      </ul>
+    </div>
+  </main>
+</Page>

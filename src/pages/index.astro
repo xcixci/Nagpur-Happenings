@@ -10,6 +10,12 @@ const description = `A calendar of book clubs, workshops, meetups and community 
 ---
 
 <Page title={title} description={description} actions>
+  <script is:inline slot="head">
+    (function () {
+      var match = /^#event=([A-Za-z0-9]+-\d+)$/.exec(location.hash);
+      if (match) location.replace('/e/' + match[1] + '/');
+    })();
+  </script>
   <CalendarHome
     events={snap.events}
     days={snap.days}
