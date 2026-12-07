@@ -26,6 +26,9 @@ const solid =
     quiet={model.quiet}
     frameClass="lg:rounded-lg"
     icon={model.quiet ? '' : categoryIcon(model.event.category)}
+    category={model.quiet ? '' : model.event.category}
+    tone={model.quiet || !model.event.category ? '' : 'category'}
+    fallback={model.media.mode === 'poster' ? (model.media.logo ? 'tile' : 'strip') : ''}
   />
 
   <div class="min-w-0 px-4 py-6 lg:px-0 lg:py-0">

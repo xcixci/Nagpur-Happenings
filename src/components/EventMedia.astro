@@ -1,4 +1,6 @@
 ---
+import jaali from '../../brand/pattern/nh-pattern-jaali-tile-cream.svg?url';
+
 interface Props {
   mode: 'poster' | 'logo' | 'tile' | 'strip';
   src: string;
@@ -10,6 +12,9 @@ interface Props {
   size?: 'page' | 'card';
   frameClass?: string;
   icon?: string;
+  category?: string;
+  tone?: 'category' | '';
+  fallback?: 'tile' | 'strip' | '';
 }
 
 const {
@@ -23,7 +28,12 @@ const {
   size = 'page',
   frameClass = '',
   icon = '',
+  category = '',
+  tone = '',
+  fallback = '',
 } = Astro.props;
+const showPoster = Boolean(src) && (mode === 'poster' || mode === 'logo');
+const tileLogo = Boolean(logo) && mode !== 'logo';
 ---
 
 <div
@@ -32,12 +42,17 @@ const {
   data-mode={mode}
   data-size={size}
   data-quiet={quiet ? '' : undefined}
-  data-logo={logo || undefined}
-  data-logo-alt={logoAlt || undefined}
+  data-fallback={fallback || undefined}
+  data-category={category || undefined}
+  data-tone={tone || undefined}
   data-icon={icon ? '' : undefined}
+  style={tone === 'category' ? `--jaali: url('${jaali}')` : undefined}
 >
-  {src && (
+  {showPoster && (
     <img class="frame__img" src={src} alt={alt} data-poster referrerpolicy="no-referrer" />
+  )}
+  {tileLogo && (
+    <img class="frame__logo" src={logo} alt={logoAlt} data-logo-img referrerpolicy="no-referrer" />
   )}
   {icon && <span class="frame__icon" set:html={icon} aria-hidden="true" />}
   <p class="frame__tile" aria-hidden="true">{tile}</p>
@@ -46,9 +61,24 @@ const {
 <style>
   .frame { background: #0e451c; }
   .frame[data-quiet] { background: #2a2725; }
+  .frame[data-tone="category"][data-mode="tile"],
+  .frame[data-tone="category"][data-mode="strip"] {
+    background: var(--cat, #0e451c);
+  }
+  .frame[data-tone="category"][data-mode="tile"]::before,
+  .frame[data-tone="category"][data-mode="strip"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--jaali);
+    background-size: 140px auto;
+    opacity: 0.12;
+    pointer-events: none;
+  }
   .frame__img {
     position: absolute;
     inset: 0;
+    z-index: 1;
     width: 100%;
     height: 100%;
     max-width: none;
@@ -59,9 +89,26 @@ const {
   .frame[data-size="card"][data-mode="poster"] .frame__img {
     object-fit: cover;
   }
+  .frame__logo {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 14%;
+    object-fit: contain;
+    object-position: center;
+  }
+  .frame[data-mode="tile"] .frame__logo,
+  .frame[data-mode="strip"] .frame__logo {
+    display: block;
+  }
   .frame__tile {
     display: none;
     position: absolute;
+    z-index: 1;
     inset: 0;
     margin: 0;
     align-items: center;
@@ -78,6 +125,7 @@ const {
   .frame__icon {
     display: none;
     position: absolute;
+    z-index: 1;
     inset: 0;
     align-items: center;
     justify-content: center;
@@ -87,8 +135,14 @@ const {
     width: min(42%, 7.5rem);
     height: min(42%, 7.5rem);
   }
-  .frame[data-mode="tile"][data-icon] .frame__icon { display: flex; }
-  .frame[data-mode="tile"][data-icon] .frame__tile { display: none; }
+  .frame[data-mode="tile"][data-icon] .frame__icon,
+  .frame[data-mode="strip"][data-icon] .frame__icon { display: flex; }
+  .frame[data-mode="tile"][data-icon] .frame__tile,
+  .frame[data-mode="strip"][data-icon] .frame__tile { display: none; }
+  .frame[data-mode="tile"]:has(.frame__logo) .frame__icon,
+  .frame[data-mode="strip"]:has(.frame__logo) .frame__icon,
+  .frame[data-mode="tile"]:has(.frame__logo) .frame__tile,
+  .frame[data-mode="strip"]:has(.frame__logo) .frame__tile { display: none; }
   .frame[data-mode="tile"] .frame__tile { display: flex; }
   .frame[data-mode="strip"] {
     width: 100%;
@@ -99,8 +153,6 @@ const {
     padding: 0.75rem 1.25rem;
     font-size: 1.35rem;
   }
-  .frame[data-mode="strip"][data-icon] .frame__icon { display: flex; }
-  .frame[data-mode="strip"][data-icon] .frame__tile { display: none; }
   .frame[data-mode="strip"] .frame__icon :global(svg) {
     width: 2.75rem;
     height: 2.75rem;

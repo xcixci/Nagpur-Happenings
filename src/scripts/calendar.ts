@@ -8,32 +8,36 @@ import {
   MAX_DOTS,
   rangeLabel,
   startMonthKey,
-  weekdayName,
   weekendRange,
   MONTHS,
   type TimedEvent,
 } from '../lib/calendar.ts';
 import { cityToday, clockTime, hasEnded, isPastEvent } from '../lib/format.ts';
 
+function watchImage(img: HTMLImageElement, fail: () => void): void {
+  if (img.dataset.watched === 'true') return;
+  img.dataset.watched = 'true';
+  img.addEventListener('error', fail);
+  if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) fail();
+}
+
 function watchFrames(root: ParentNode): void {
   root.querySelectorAll<HTMLElement>('[data-frame]').forEach((frame) => {
     const img = frame.querySelector<HTMLImageElement>('[data-poster]');
-    if (!img || img.dataset.watched === 'true') return;
-    img.dataset.watched = 'true';
-    const fail = () => {
-      if (!img.isConnected) return;
-      const logo = frame.dataset.logo || '';
-      if (frame.dataset.mode === 'poster' && logo) {
-        frame.dataset.mode = 'logo';
-        img.alt = frame.dataset.logoAlt || '';
-        img.src = logo;
-        return;
-      }
-      img.remove();
-      frame.dataset.mode = 'tile';
-    };
-    img.addEventListener('error', fail);
-    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) fail();
+    if (img) {
+      watchImage(img, () => {
+        if (!img.isConnected) return;
+        img.remove();
+        frame.dataset.mode = frame.dataset.fallback || 'tile';
+      });
+    }
+    const logo = frame.querySelector<HTMLImageElement>('[data-logo-img]');
+    if (logo) {
+      watchImage(logo, () => {
+        if (!logo.isConnected) return;
+        logo.remove();
+      });
+    }
   });
 }
 
@@ -739,34 +743,11 @@ function rebuildHome(root: HTMLElement, today: string): void {
   const bandToday = root.querySelector('[data-band-today]');
   if (bandToday) bandToday.textContent = String(todayEvents.length);
 
-  const follow = root.querySelector('[data-home-follow]');
-  if (follow) {
-    const empty = follow.querySelector<HTMLElement>('[data-today-empty]');
-    const todayBlock = follow.querySelector<HTMLElement>('[data-today-block]');
-    const todayHead = follow.querySelector('[data-today-heading]');
-    const todayList = follow.querySelector<HTMLElement>('[data-today-list]');
-    const nextBlock = follow.querySelector<HTMLElement>('[data-next-block]');
-    const nextHead = follow.querySelector<HTMLAnchorElement>('[data-next-heading]');
-    const nextList = follow.querySelector<HTMLElement>('[data-next-list]');
-    const moreWrap = follow.querySelector<HTMLElement>('[data-next-more-wrap]');
-    const more = follow.querySelector<HTMLAnchorElement>('[data-next-more]');
-    if (empty) empty.hidden = todayEvents.length > 0;
-    if (todayBlock) todayBlock.hidden = todayEvents.length === 0;
-    if (todayHead) todayHead.textContent = todayHeading;
-    if (todayList) fillCards(todayList, root, todayEvents);
-    if (nextBlock) nextBlock.hidden = !following;
-    if (nextHead && following) {
-      nextHead.textContent = nextHeading;
-      nextHead.href = dayPath(following);
-    }
-    if (nextList) fillCards(nextList, root, todayEvents.length > 0 ? nextEvents.slice(0, 1) : nextEvents);
-    const seeAll = todayEvents.length > 0 && nextEvents.length > 1;
-    if (moreWrap) moreWrap.hidden = !seeAll;
-    if (more && following && seeAll) {
-      more.href = dayPath(following);
-      more.textContent = `See all ${nextEvents.length} events on ${weekdayName(following)}`;
-    }
-  }
+  root.querySelectorAll<HTMLElement>('[data-month-panel] [data-today-empty]').forEach((empty) => {
+    const panel = empty.closest<HTMLElement>('[data-month-panel]');
+    const key = panel?.dataset.month || '';
+    empty.hidden = !today.startsWith(key) || todayEvents.length > 0;
+  });
 
   const aside = root.querySelector('[data-home-aside]');
   if (aside) {
