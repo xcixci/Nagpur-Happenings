@@ -1,3 +1,9 @@
 /organisers /communities/ 301
 /organisers/ /communities/ 301
 /organisers/* /communities/:splat 301
+
+# Visiting card QR codes (302 so the targets can change without reprinting)
+/wa https://whatsapp.com/channel/0029VbA57ah6hENjdnba161t 302
+/wa/ https://whatsapp.com/channel/0029VbA57ah6hENjdnba161t 302
+/insta https://www.instagram.com/nagpur_happenings/ 302
+/insta/ https://www.instagram.com/nagpur_happenings/ 302
