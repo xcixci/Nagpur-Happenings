@@ -87,50 +87,52 @@ const blogPosts = blogHasFiles() ? publishedPosts(await getCollection('blog'), t
     </PageBand>
   )}
   <slot />
-  <footer class="mt-auto border-t border-line">
-    <div class="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-8 text-moss">
+  <footer class="site-footer mt-auto">
+    <div class="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-8">
       <p class="footer-logo" aria-hidden="true">
-        <img src={logo} alt="" width="203" height="203" />
+        <span class="footer-logo__mark">
+          <img src={logo} alt="" width="160" height="197" />
+        </span>
       </p>
       <p>
-        <a class="text-ink underline" href="/communities/">Communities</a>
+        <a href="/communities/">Communities</a>
         <span aria-hidden="true"> · </span>
-        <a class="text-ink underline" href="/venues/">Venues</a>
+        <a href="/venues/">Venues</a>
         <span aria-hidden="true"> · </span>
-        <a class="text-ink underline" href="/this-weekend/">This weekend</a>
+        <a href="/this-weekend/">This weekend</a>
         {submitHref && (
           <>
             <span aria-hidden="true"> · </span>
-            <a class="text-ink underline" href={submitHref} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_click">Submit an event</a>
+            <a href={submitHref} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_click">Submit an event</a>
           </>
         )}
         {pastHref && (
           <>
             <span aria-hidden="true"> · </span>
-            <a class="text-ink underline" href={pastHref}>Past events</a>
+            <a href={pastHref}>Past events</a>
           </>
         )}
         <span aria-hidden="true"> · </span>
-        <a class="text-ink underline" href="/about/">About</a>
+        <a href="/about/">About</a>
         {blogPosts.length > 0 && (
           <>
             <span aria-hidden="true"> · </span>
-            <a class="text-ink underline" href="/blog/">Blog</a>
+            <a href="/blog/">Blog</a>
           </>
         )}
       </p>
       {!siteSponsor && (
         <p>
-          <a class="text-ink underline" href={sponsorHref} target="_blank" rel="noopener noreferrer">Sponsor {city.name} Happenings</a>
+          <a href={sponsorHref} target="_blank" rel="noopener noreferrer">Sponsor {city.name} Happenings</a>
         </p>
       )}
       {channelHref && (
         <p>
-          <a class="text-ink underline" href={channelHref} target="_blank" rel="noopener noreferrer">WhatsApp channel</a>
+          <a href={channelHref} target="_blank" rel="noopener noreferrer">WhatsApp channel</a>
         </p>
       )}
       <p>
-        Made by <a class="text-ink underline" href={credit.site_url}>{credit.name}</a> · <a class="text-ink underline" href={credit.instagram_url} rel="noopener noreferrer">Instagram</a>
+        Made by <a href={credit.site_url}>{credit.name}</a> · <a href={credit.instagram_url} rel="noopener noreferrer">Instagram</a>
       </p>
     </div>
   </footer>

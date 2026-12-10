@@ -24,9 +24,9 @@ const cancelled = event.status === 'cancelled';
 const quiet = isQuiet(event);
 const ended = hasEnded(event, timeZone);
 const hasPoster = model.imageKind === 'poster';
-const mode = hasPoster ? 'poster' : quiet ? (model.imageKind === 'logo' ? 'logo' : 'tile') : 'tile';
 const listed = event.organiser_id ? organisers.find((item) => item.id === event.organiser_id) : undefined;
 const logo = listed?.logo_url ? imageUrl(listed.logo_url) : '';
+const mode = hasPoster ? 'poster' : logo ? 'logo' : 'tile';
 const profile = organiserProfile(organisers, event.organiser_id);
 const venue = venueProfile(venues, event.venue_id);
 const dateLabel = shortDate(event.date, timeZone);
@@ -51,12 +51,13 @@ const href = `/events/${event.slug}/`;
       mode={mode}
       src={mode === 'tile' ? '' : model.image}
       alt={mode === 'poster' ? `Poster for ${event.title}` : mode === 'logo' ? `${event.organiser_name || 'Organiser'} logo` : ''}
-      logo={hasPoster || (!quiet && logo) ? logo : ''}
+      logo={hasPoster ? logo : ''}
       logoAlt={`${event.organiser_name || 'Organiser'} logo`}
       tile={model.tile}
       quiet={quiet}
       size="card"
       frameClass="rounded-lg"
+      fill={mode === 'logo' ? 'cover' : ''}
       icon={icon}
       category={quiet ? '' : event.category}
       tone={quiet || !event.category ? '' : 'category'}
