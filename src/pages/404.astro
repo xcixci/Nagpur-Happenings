@@ -1,0 +1,28 @@
+---
+import Page from '../layouts/Page.astro';
+import { city } from '../lib/city';
+
+const title = `Page not found · ${city.name} Happenings`;
+const description = 'The link may be old, or the event may have been removed.';
+const brokenHref = `https://wa.me/${city.whatsapp_number}`;
+---
+
+<Page
+  title={title}
+  description={description}
+  noindex
+  actions
+  bandTitle="This page isn't here"
+>
+  <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+    <p class="max-w-prose">{description}</p>
+    <p class="not-found-actions">
+      <a class="btn-yellow" href="/">See what's on</a>
+      <a class="btn-outline" href="/this-weekend/">This weekend</a>
+      <a class="btn-outline" href="/communities/">Communities</a>
+    </p>
+    <p class="mt-6">
+      <a class="text-ink underline" href={brokenHref} target="_blank" rel="noopener noreferrer">Tell us about a broken link</a>
+    </p>
+  </main>
+</Page>
