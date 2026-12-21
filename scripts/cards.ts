@@ -72,6 +72,41 @@ async function main(): Promise<void> {
   let written = 0;
   const oversized: string[] = [];
 
+  const sharePage = await browser.newPage({
+    viewport: { width: 1200, height: 630 },
+    deviceScaleFactor: 1,
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  });
+  sharePage.setDefaultTimeout(30000);
+  await sharePage.goto(pathToFileURL(resolve(here, 'share.html')).href);
+  await sharePage.addStyleTag({ content: fontCss() });
+  const logo = pathToFileURL(resolve(root, 'brand', 'logo', 'nh-logo.svg')).href;
+  const shares = [
+    { file: 'og-default.jpg', title: `What's on in ${city.name}` },
+    { file: 'og-weekend.jpg', title: `This weekend in ${city.name}` },
+    { file: 'og-communities.jpg', title: `Communities in ${city.name}` },
+  ];
+  for (const share of shares) {
+    await sharePage.evaluate(async (card) => {
+      const render = globalThis.renderShare;
+      if (!render) throw new Error('renderShare is missing');
+      return render(card);
+    }, {
+      logo,
+      logoAlt: `${city.name} Happenings`,
+      title: share.title,
+      lede: 'Events, meetups and workshops',
+      domain: city.domain,
+    });
+    const { bytes, quality } = await jpegUnderLimit((qualityLevel) =>
+      sharePage.locator('#card').screenshot({ type: 'jpeg', quality: qualityLevel }));
+    if (bytes.length > MAX_BYTES) oversized.push(share.file);
+    writeFileSync(resolve(root, 'public', share.file), bytes);
+    const kb = Math.round(bytes.length / 1024);
+    console.log(`  ${share.file}  q${quality}  ${kb} KB  ${share.title}`);
+  }
+  await sharePage.close();
+
   for (const event of events) {
     if (!/^[\w-]+$/.test(event.id)) {
       console.warn(`  skip ${event.id}: id cannot be a file name`);

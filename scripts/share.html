@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #f9edd2; color-scheme: only light; }
+  .card {
+    position: relative; display: grid; grid-template-columns: 460px 1fr; align-items: center;
+    width: 1200px; height: 630px; padding: 72px 80px 72px 72px; box-sizing: border-box;
+    background: #f9edd2; color: #0e451c; font-family: Mukta, "Segoe UI", sans-serif;
+  }
+  .card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: #0e451c; }
+  .logo { display: block; width: 400px; height: 400px; }
+  .copy { min-width: 0; padding-left: 28px; }
+  .title {
+    margin: 0; font: 600 64px/1.08 Eczar, Georgia, serif; letter-spacing: -.01em;
+    text-wrap: balance;
+  }
+  .lede { margin: 22px 0 0; font: 500 32px/1.25 Mukta, sans-serif; }
+  .url { margin: 36px 0 0; font: 700 26px/1 Mukta, sans-serif; color: #44604c; }
+</style>
+</head>
+<body>
+<div id="card" class="card">
+  <img id="logo" class="logo" alt="">
+  <div class="copy">
+    <h1 id="title" class="title"></h1>
+    <p id="lede" class="lede"></p>
+    <p id="domain" class="url"></p>
+  </div>
+</div>
+<script>
+  globalThis.renderShare = async function (d) {
+    const $ = (id) => document.getElementById(id);
+    $('logo').src = d.logo;
+    $('logo').alt = d.logoAlt || '';
+    $('title').textContent = d.title || '';
+    $('lede').textContent = d.lede || '';
+    $('domain').textContent = d.domain || '';
+    await document.fonts.ready;
+    if ($('logo').decode) await $('logo').decode().catch(() => {});
+    const title = $('title');
+    title.style.fontSize = '';
+    for (let size = 64; size >= 44; size -= 2) {
+      title.style.fontSize = size + 'px';
+      if (title.scrollHeight <= title.clientHeight + Math.ceil(size * 0.2) && title.scrollWidth <= title.clientWidth + 1) break;
+    }
+  };
+</script>
+</body>
+</html>

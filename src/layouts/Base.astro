@@ -26,8 +26,9 @@ const {
   jsonLd = [],
   bodyClass = '',
 } = Astro.props;
-const shareImage = image || new URL('/og-default.jpg', Astro.site ?? `https://${city.domain}`).href;
-const shareAlt = image ? (imageAlt || socialTitle) : `${city.name} Happenings logo`;
+const siteOrigin = Astro.site ?? `https://${city.domain}`;
+const shareImage = new URL(image || '/og-default.jpg', siteOrigin).href;
+const shareAlt = image ? (imageAlt || socialTitle) : `What's on in ${city.name}`;
 const canonical = Astro.props.canonical ?? new URL(Astro.url.pathname, Astro.site).href;
 const ogUrl = Astro.props.ogUrl ?? canonical;
 const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
@@ -38,15 +39,6 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <slot name="head" />
-    <title>{title}</title>
-    <link rel="canonical" href={canonical} />
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#0E451C" />
-    <link rel="icon" href={icon} type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icons/icon-maskable-512.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={`${city.name} Happenings`} />
     <meta property="og:url" content={ogUrl} />
@@ -62,6 +54,15 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     <meta name="twitter:image:alt" content={shareAlt} />
     <meta name="twitter:title" content={socialTitle} />
     <meta name="twitter:description" content={description} />
+    <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0E451C" />
+    <link rel="icon" href={icon} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-maskable-512.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <slot name="head" />
     {jsonLd.map((data) => <script type="application/ld+json" set:html={json(data)} />)}
     {city.umami_website_id && (
       <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id={city.umami_website_id}></script>

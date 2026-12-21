@@ -25,7 +25,16 @@ const jsonLd = {
 };
 ---
 
-<Page title={title} description={description} canonical={pageUrl} jsonLd={[jsonLd]} actions bandTitle="Communities">
+<Page
+  title={title}
+  description={description}
+  canonical={pageUrl}
+  jsonLd={[jsonLd]}
+  actions
+  bandTitle="Communities"
+  image="/og-communities.jpg"
+  imageAlt={`Communities in ${city.name}`}
+>
   <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6" data-calendar data-timezone={city.timezone}>
     <p class="max-w-prose">{welcome}</p>
     {city.organiser_form_url && (

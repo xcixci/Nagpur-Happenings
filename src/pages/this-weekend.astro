@@ -47,7 +47,16 @@ const jsonLd = {
 };
 ---
 
-<Page title={title} description={description} canonical={pageUrl} jsonLd={[jsonLd]} actions bandTitle={title}>
+<Page
+  title={title}
+  description={description}
+  canonical={pageUrl}
+  jsonLd={[jsonLd]}
+  actions
+  bandTitle={title}
+  image="/og-weekend.jpg"
+  imageAlt={title}
+>
   <main
     class="mx-auto w-full max-w-5xl flex-1 px-4 py-6"
     data-calendar

@@ -19,8 +19,8 @@
     font: 600 52px/1.12 Eczar, Georgia, serif; color: #f9edd2;
   }
   .badge {
-    position: absolute; left: 30px; bottom: 30px; margin: 0; padding: 13px 24px 11px;
-    border-radius: 999px; font: 700 26px/1 Mukta, sans-serif;
+    margin: 0 0 0 auto; padding: 8px 16px 7px; flex: none;
+    border-radius: 999px; font: 700 20px/1 Mukta, sans-serif;
   }
   .badge[hidden] { display: none; }
   .badge--free { background: #ddf0d6; color: #1f5a2a; }
@@ -28,6 +28,7 @@
   .info { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 50px 56px 40px 54px; }
   .info::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: #0e451c; }
   .brand { display: flex; align-items: center; gap: 12px; margin: 0; font: 600 30px/1.1 Eczar, Georgia, serif; }
+  .brand #brand-name { min-width: 0; }
   .brand .milestone { width: 28px; flex: none; }
   .milestone__body { fill: #fffaf0; stroke: #0e451c; stroke-width: 2.5; stroke-linejoin: round; }
   .milestone__cap { fill: #0e451c; stroke: #0e451c; stroke-width: 2.5; stroke-linejoin: round; }
@@ -66,7 +67,6 @@
   <div id="visual" class="visual">
     <img id="img" class="visual__img" alt="">
     <p id="tile" class="visual__tile"></p>
-    <p id="badge" class="badge" hidden></p>
   </div>
   <div id="info" class="info">
     <p class="brand">
@@ -77,6 +77,7 @@
         <circle class="milestone__dot" cx="37" cy="7" r="3.2"/>
       </svg>
       <span id="brand-name"></span>
+      <span id="badge" class="badge" hidden></span>
     </p>
     <p id="kicker" class="kicker"></p>
     <h1 id="title" class="title"></h1>
