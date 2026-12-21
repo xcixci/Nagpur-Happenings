@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from './Base.astro';
+import Icon from '../components/Icon.astro';
 import PageBand from '../components/PageBand.astro';
 import SiteActions from '../components/SiteActions.astro';
 import SponsorSlot from '../components/SponsorSlot.astro';
@@ -37,6 +38,11 @@ const snap = loadSnapshot();
 const siteSponsor = liveSponsor(snap.sponsors, 'site', today);
 const sponsorHref = `https://wa.me/${city.whatsapp_number}`;
 const channelHref = httpUrl(city.whatsapp_channel_url);
+const instagramHref = httpUrl(city.instagram_url);
+const creditInstagramHref = httpUrl(credit.instagram_url);
+const creditHandle = creditInstagramHref
+  ? `@${new URL(creditInstagramHref).pathname.split('/').filter(Boolean)[0] ?? ''}`
+  : '';
 const submitHref = submitEventHref(city.name, city.whatsapp_number);
 const pastHref = archivePath(snap.events, today);
 const blogPosts = blogHasFiles() ? publishedPosts(await getCollection('blog'), today) : [];
@@ -126,13 +132,24 @@ const blogPosts = blogHasFiles() ? publishedPosts(await getCollection('blog'), t
           <a href={sponsorHref} target="_blank" rel="noopener noreferrer">Sponsor {city.name} Happenings</a>
         </p>
       )}
-      {channelHref && (
-        <p>
-          <a href={channelHref} target="_blank" rel="noopener noreferrer">WhatsApp channel</a>
+      {(channelHref || instagramHref) && (
+        <p class="footer-social">
+          {channelHref && (
+            <a href={channelHref} target="_blank" rel="noopener noreferrer">
+              <Icon name="whatsapp" />
+              <span>WhatsApp channel</span>
+            </a>
+          )}
+          {instagramHref && (
+            <a href={instagramHref} target="_blank" rel="noopener noreferrer" data-umami-event="instagram_click">
+              <Icon name="instagram" />
+              <span>Instagram</span>
+            </a>
+          )}
         </p>
       )}
       <p>
-        Made by <a href={credit.site_url}>{credit.name}</a> · <a href={credit.instagram_url} rel="noopener noreferrer">Instagram</a>
+        Made by <a href={credit.site_url}>{credit.name}</a> · <a href={credit.instagram_url} rel="noopener noreferrer">{creditHandle || 'Instagram'}</a>
       </p>
     </div>
   </footer>

@@ -214,6 +214,33 @@
   outline-offset: 2px;
 }
 
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 1.25rem;
+  margin: 0;
+  max-width: 100%;
+}
+
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  max-width: 100%;
+  text-decoration: none;
+}
+
+.footer-social a span {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer-social .icon {
+  flex-shrink: 0;
+}
+
 .footer-logo {
   box-sizing: border-box;
   width: 10rem;
