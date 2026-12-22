@@ -9,10 +9,11 @@ export const GET: APIRoute = () => {
     purpose,
   });
   const body = {
+    id: '/',
     name: `${city.name} Happenings`,
-    short_name: city.name,
+    short_name: `${city.name} Happenings`,
     description: `Events in ${city.name}.`,
-    start_url: '/',
+    start_url: '/?source=app',
     scope: '/',
     display: 'standalone',
     background_color: '#F9EDD2',

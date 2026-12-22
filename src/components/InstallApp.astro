@@ -1,0 +1,14 @@
+---
+interface Props {
+  card?: boolean;
+}
+
+const { card = false } = Astro.props;
+---
+
+<div class:list={[card ? 'install-card' : 'install-footer']} data-install-root>
+  {card && <p class="install-card__copy">Keep the calendar on your home screen.</p>}
+  <a class:list={[card ? 'btn-yellow' : '']} href="/app/" data-install>Install app</a>
+  <p class="install-note" data-install-note hidden></p>
+  <button class="install-copy" type="button" data-copy-link hidden>Copy link</button>
+</div>

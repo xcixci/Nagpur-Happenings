@@ -257,6 +257,87 @@
   text-decoration: none;
 }
 
+.install-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding: 1.1rem 1.15rem 1.2rem;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.install-card__copy,
+.install-note {
+  margin: 0;
+}
+
+.install-copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.install-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.install-footer .install-note,
+.install-footer .install-copy {
+  color: var(--color-on-ink);
+}
+
+.install-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  align-items: end;
+  background: rgb(14 69 28 / 35%);
+}
+
+.install-sheet[hidden] { display: none; }
+
+.install-sheet__panel {
+  padding: 1.25rem 1.15rem calc(1.25rem + env(safe-area-inset-bottom));
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.install-sheet__panel h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.install-sheet__panel ol {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+}
+
+@media (display-mode: standalone) {
+  [data-install-root] { display: none; }
+}
+
+@media (min-width: 640px) {
+  .install-sheet { align-items: center; justify-items: center; }
+  .install-sheet__panel {
+    width: min(24rem, calc(100% - 2rem));
+    border-radius: 1rem;
+  }
+}
+
 .header-pill {
   display: inline-flex;
   align-items: center;

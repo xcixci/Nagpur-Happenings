@@ -5,19 +5,19 @@
 <style>
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #f9edd2; color-scheme: only light; }
   .card {
-    position: relative; display: grid; grid-template-columns: 460px 1fr; align-items: center;
-    width: 1200px; height: 630px; padding: 72px 80px 72px 72px; box-sizing: border-box;
+    position: relative; display: grid; grid-template-columns: 560px 1fr; align-items: center;
+    width: 1200px; height: 630px; padding: 48px 56px 48px 40px; box-sizing: border-box;
     background: #f9edd2; color: #0e451c; font-family: Mukta, "Segoe UI", sans-serif;
   }
   .card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: #0e451c; }
-  .logo { display: block; width: 400px; height: 400px; }
-  .copy { min-width: 0; padding-left: 28px; }
+  .logo { display: block; width: 540px; height: 540px; }
+  .copy { min-width: 0; padding-left: 20px; }
   .title {
-    margin: 0; font: 600 64px/1.08 Eczar, Georgia, serif; letter-spacing: -.01em;
+    margin: 0; font: 600 90px/1.05 Eczar, Georgia, serif; letter-spacing: -.01em;
     text-wrap: balance;
   }
-  .lede { margin: 22px 0 0; font: 500 32px/1.25 Mukta, sans-serif; }
-  .url { margin: 36px 0 0; font: 700 26px/1 Mukta, sans-serif; color: #44604c; }
+  .lede { margin: 24px 0 0; font: 500 45px/1.2 Mukta, sans-serif; }
+  .url { margin: 32px 0 0; font: 700 36px/1 Mukta, sans-serif; color: #44604c; }
 </style>
 </head>
 <body>
@@ -41,7 +41,7 @@
     if ($('logo').decode) await $('logo').decode().catch(() => {});
     const title = $('title');
     title.style.fontSize = '';
-    for (let size = 64; size >= 44; size -= 2) {
+    for (let size = 90; size >= 56; size -= 2) {
       title.style.fontSize = size + 'px';
       if (title.scrollHeight <= title.clientHeight + Math.ceil(size * 0.2) && title.scrollWidth <= title.clientWidth + 1) break;
     }
