@@ -248,30 +248,13 @@
   margin: 1.25rem 0 0;
 }
 
-.footer-logo {
-  box-sizing: border-box;
-  width: 10rem;
-  margin: 0;
-  padding: 0.4rem 0.45rem 0.5rem;
-  border-radius: 1rem;
-  background: var(--color-paper);
-}
-
-.footer-logo__mark {
-  display: block;
-  position: relative;
-  width: 100%;
-  aspect-ratio: 640 / 788;
-  overflow: hidden;
-}
-
-.footer-logo__mark img {
-  position: absolute;
-  width: calc(100% * 1080 / 640);
-  max-width: none;
-  height: auto;
-  left: calc(100% * -220 / 640);
-  top: calc(100% * -142 / 788);
+.footer-name {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-on-ink);
+  text-decoration: none;
 }
 
 .header-pill {
@@ -322,9 +305,11 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  width: min(64rem, calc(100% - 2rem));
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 64rem;
   margin: 0 auto;
-  padding: 1.15rem 0 1.25rem;
+  padding: 1.15rem 1rem 1.25rem;
 }
 
 .page-band__lead {
@@ -592,7 +577,7 @@
     background: var(--color-ink);
   }
 
-  body.has-action-bar {
+  body.has-action-bar .site-footer {
     padding-bottom: var(--action-bar-height);
   }
 }
@@ -622,8 +607,4 @@
   }
 
   .submit-pill:hover { filter: brightness(0.97); }
-
-  body {
-    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
-  }
 }

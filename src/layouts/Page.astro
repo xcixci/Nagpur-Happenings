@@ -12,7 +12,6 @@ import { cityToday, httpUrl, submitEventHref } from '../lib/format';
 import { loadSnapshot } from '../lib/snapshot';
 import { liveSponsor } from '../lib/sponsors';
 import icon from '../../brand/logo/nh-icon.svg?url';
-import logo from '../../brand/logo/nh-logo.svg?url';
 
 interface Props {
   title: string;
@@ -95,10 +94,8 @@ const blogPosts = blogHasFiles() ? publishedPosts(await getCollection('blog'), t
   <slot />
   <footer class="site-footer mt-auto">
     <div class="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-8">
-      <p class="footer-logo" aria-hidden="true">
-        <span class="footer-logo__mark">
-          <img src={logo} alt="" width="160" height="197" />
-        </span>
+      <p>
+        <a class="footer-name" href="/">{city.name} Happenings</a>
       </p>
       <p>
         <a href="/communities/">Communities</a>
