@@ -108,7 +108,7 @@ function paintIosHelp(kind: 'safari' | 'other' | 'inapp'): void {
     const other = help.querySelector<HTMLElement>('[data-ios-other-browser]');
     if (safari) safari.hidden = kind === 'inapp';
     if (inapp) inapp.hidden = kind !== 'inapp';
-    if (safariOnly) safariOnly.hidden = kind === 'inapp';
+    if (safariOnly) safariOnly.hidden = kind !== 'safari';
     if (other) other.hidden = kind !== 'other';
   });
 }
