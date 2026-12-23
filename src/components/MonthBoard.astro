@@ -12,7 +12,8 @@ import {
   splitAgenda,
   weekdayHeaders,
 } from '../lib/calendar';
-import { clockTime } from '../lib/format';
+import { cityToday, clockTime } from '../lib/format';
+import { isFreeEvent } from '../lib/prices';
 import type { DayRecord, EventRecord, OrganiserRecord, VenueRecord } from '../lib/sheet-map';
 
 interface Props {
@@ -111,7 +112,8 @@ const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
                     class="day__chip"
                     data-event
                     data-category={event.category}
-                    data-price={event.price_type}
+                    data-price={isFreeEvent(event, today) ? 'free' : (event.prices?.length ? 'paid' : event.price_type)}
+                    data-prices={event.prices?.length ? JSON.stringify(event.prices) : undefined}
                     hidden={index >= MAX_CHIPS}
                   >
                     <a
@@ -134,7 +136,8 @@ const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
                     class:list={['dot', event.status === 'cancelled' && 'dot--cancelled']}
                     data-dot
                     data-category={event.category}
-                    data-price={event.price_type}
+                    data-price={isFreeEvent(event, today) ? 'free' : (event.prices?.length ? 'paid' : event.price_type)}
+                    data-prices={event.prices?.length ? JSON.stringify(event.prices) : undefined}
                     hidden={index >= MAX_DOTS}
                   ></i>
                 ))}

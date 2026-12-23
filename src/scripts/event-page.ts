@@ -1,4 +1,10 @@
+import { refreshPrices, watchPriceMidnight } from './prices';
+
 export function startEventPage(): void {
+  const timeZone = document.querySelector<HTMLElement>('[data-timezone]')?.dataset.timezone || 'Asia/Kolkata';
+  refreshPrices(timeZone);
+  watchPriceMidnight(timeZone, () => refreshPrices(timeZone));
+
   const frame = document.querySelector<HTMLElement>('[data-frame]');
   const img = frame?.querySelector<HTMLImageElement>('[data-poster]');
   if (frame && img) {

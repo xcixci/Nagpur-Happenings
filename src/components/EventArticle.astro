@@ -8,14 +8,15 @@ import type { EventPageModel } from '../lib/format';
 interface Props {
   model: EventPageModel;
   cityName: string;
+  timeZone: string;
 }
 
-const { model, cityName } = Astro.props;
+const { model, cityName, timeZone } = Astro.props;
 const solid =
   'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-ink px-4 font-medium text-on-ink no-underline hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-auto';
 ---
 
-<article class:list={['mx-auto w-full max-w-5xl lg:px-4 lg:py-10', model.media.mode === 'strip' ? 'is-strip' : 'lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-10']}>
+<article class:list={['mx-auto w-full max-w-5xl lg:px-4 lg:py-10', model.media.mode === 'strip' ? 'is-strip' : 'lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start lg:gap-10']} data-timezone={timeZone}>
   <EventMedia
     mode={model.media.mode}
     src={model.media.src}
@@ -84,7 +85,21 @@ const solid =
       {model.entry && (
         <>
           <dt class="text-moss">Entry</dt>
-          <dd>{model.entry}</dd>
+          <dd>
+            {model.prices.length > 0 ? (
+              <ul class="price-list" data-price-list>
+                {model.prices.map((price) => (
+                  <li class:list={[price.ended && 'price-list__ended']} data-price-row data-last-date={price.last_date}>
+                    <span>{price.label}</span>
+                    <span>{price.amountLabel}</span>
+                    {price.till && !price.ended && <span class="price-list__till">till {price.till}</span>}
+                    {price.ended && <span class="price-list__ended-label">Ended</span>}
+                    {!price.ended && price.last_date && <span class="price-list__ended-label" data-ended-label hidden>Ended</span>}
+                  </li>
+                ))}
+              </ul>
+            ) : model.entry}
+          </dd>
         </>
       )}
       {(model.organiserName || model.contact) && (
@@ -186,6 +201,23 @@ const solid =
     flex: 1;
     min-width: 0;
     margin: 0;
+  }
+  .price-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .price-list li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+  }
+  .price-list__till,
+  .price-list__ended-label {
+    color: var(--color-moss);
+  }
+  .price-list__ended {
+    opacity: 0.55;
   }
 </style>
 

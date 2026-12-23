@@ -51,6 +51,7 @@ export function loadSnapshot(): Snapshot {
   for (const event of data.events) {
     if (!event.slug || slugs.has(event.slug)) throw new Error(`Duplicate event slug ${event.slug || '(blank)'}`);
     if (!event.id || ids.has(event.id)) throw new Error(`Duplicate event id ${event.id || '(blank)'}`);
+    event.prices ??= [];
     slugs.add(event.slug);
     ids.add(event.id);
   }

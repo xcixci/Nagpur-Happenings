@@ -1,5 +1,6 @@
 import { organiserProfile } from './directory.ts';
-import type { DayRecord, EventRecord, OrganiserRecord, VenueRecord } from './sheet-map.ts';
+import { cardPriceLabel, eventPrices, priceAmountLabel, priceOpen, tillLabel } from './prices.ts';
+import type { DayRecord, EventPrice, EventRecord, OrganiserRecord, VenueRecord } from './sheet-map.ts';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -99,6 +100,7 @@ export interface EventPageModel {
   address: string;
   mapsHref: string;
   entry: string;
+  prices: Array<EventPrice & { amountLabel: string; till: string; ended: boolean }>;
   organiserName: string;
   organiserHref: string;
   venueHref: string;
@@ -289,12 +291,10 @@ export function cardModel(
   const date = parseIso(event.date);
   let badge = '';
   let badgeKind: CardModel['badgeKind'] = '';
-  if (!cancelled && !quiet && event.price_type === 'free') {
-    badge = 'Free entry';
-    badgeKind = 'free';
-  } else if (!cancelled && !quiet && event.price_type === 'paid') {
-    badge = event.ticket_price != null ? formatInr(event.ticket_price) : 'Paid';
-    badgeKind = 'paid';
+  if (!cancelled && !quiet) {
+    const price = cardPriceLabel(event, cityToday(timeZone, now));
+    badge = price.badge;
+    badgeKind = price.badgeKind;
   }
   return {
     quiet,
@@ -351,7 +351,7 @@ export function eventPageModel(input: {
     [longDate(event.date), timeRange(event.start_time, event.end_time)].filter(Boolean).join(', '),
     [event.venue_name, event.area].filter(Boolean).join(', '),
   ].filter(Boolean).join('\n');
-  const summary = summaryLine(event, quiet, cancelled);
+  const summary = summaryLine(event, quiet, cancelled, timeZone, now);
   const text = event.description.trim();
   const socialTitle = cancelled ? `${event.title} (cancelled)` : event.title;
   const modelBase = {
@@ -375,7 +375,8 @@ export function eventPageModel(input: {
     whereLine: event.area ? `${event.area}, ${cityName}` : event.venue_name ? cityName : '',
     address: venue?.address ?? '',
     mapsHref: mapsHref(event, venue, cityName),
-    entry: quiet ? '' : entryLabel(event),
+    entry: quiet ? '' : entryLabel(event, timeZone, now),
+    prices: quiet ? [] : entryPrices(event, timeZone, now),
     organiserName: event.organiser_name,
     organiserHref,
     venueHref,
@@ -415,7 +416,7 @@ export function eventPageModel(input: {
   return {
     ...modelBase,
     jsonLd: [
-      eventJsonLd({ ...modelBase, timeZone, cityName }),
+      eventJsonLd({ ...modelBase, timeZone, cityName, now }),
       breadcrumbJsonLd(cityName, new URL('/', input.origin).href, event.title, pageUrl),
     ],
   };
@@ -473,7 +474,7 @@ export function googleCalendarUrl(input: {
   return url.href;
 }
 
-function eventJsonLd(input: Omit<EventPageModel, 'jsonLd'> & { timeZone: string; cityName: string }): Record<string, unknown> {
+function eventJsonLd(input: Omit<EventPageModel, 'jsonLd'> & { timeZone: string; cityName: string; now: Date }): Record<string, unknown> {
   const { event } = input;
   const data: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -511,13 +512,29 @@ function eventJsonLd(input: Omit<EventPageModel, 'jsonLd'> & { timeZone: string;
     if (input.organiserHref) organizer.url = new URL(input.organiserHref, input.pageUrl).href;
     data.organizer = organizer;
   }
-  if (event.price_type === 'free' || event.price_type === 'paid') {
-    data.isAccessibleForFree = event.price_type === 'free';
-  }
-  if (!input.cancelled && event.price_type === 'free') {
-    data.offers = offer('0', input.registration?.href, input.ended);
-  } else if (!input.cancelled && event.price_type === 'paid' && event.ticket_price != null) {
-    data.offers = offer(String(event.ticket_price), input.registration?.href, input.ended);
+  const listed = eventPrices(event);
+  if (listed.length > 0) {
+    const today = cityToday(input.timeZone, input.now);
+    const open = listed.filter((price) => priceOpen(price, today));
+    data.isAccessibleForFree = open.length > 0 && open.every((price) => price.amount === 0);
+    if (!input.cancelled) {
+      data.offers = listed.map((price) => {
+        const ended = input.ended || !priceOpen(price, today);
+        const item = offer(String(price.amount), input.registration?.href, ended);
+        item.name = price.label;
+        if (price.last_date) item.validThrough = price.last_date;
+        return item;
+      });
+    }
+  } else {
+    if (event.price_type === 'free' || event.price_type === 'paid') {
+      data.isAccessibleForFree = event.price_type === 'free';
+    }
+    if (!input.cancelled && event.price_type === 'free') {
+      data.offers = offer('0', input.registration?.href, input.ended);
+    } else if (!input.cancelled && event.price_type === 'paid' && event.ticket_price != null) {
+      data.offers = offer(String(event.ticket_price), input.registration?.href, input.ended);
+    }
   }
   return data;
 }
@@ -544,11 +561,13 @@ function breadcrumbJsonLd(cityName: string, homeUrl: string, title: string, page
   };
 }
 
-function summaryLine(event: EventRecord, quiet: boolean, cancelled: boolean): string {
+function summaryLine(event: EventRecord, quiet: boolean, cancelled: boolean, timeZone: string, now: Date): string {
   const parts = [longDate(event.date), timeRange(event.start_time, event.end_time), [event.venue_name, event.area].filter(Boolean).join(', ')];
   if (cancelled) parts.unshift('Cancelled');
-  else if (!quiet && event.price_type === 'free') parts.push('Free entry');
-  else if (!quiet && event.price_type === 'paid' && event.ticket_price != null) parts.push(formatInr(event.ticket_price));
+  else if (!quiet) {
+    const price = cardPriceLabel(event, cityToday(timeZone, now));
+    if (price.badge) parts.push(price.badge);
+  }
   return parts.filter(Boolean).join(' · ');
 }
 
@@ -566,10 +585,25 @@ function mapsHref(event: EventRecord, venue: VenueRecord | undefined, cityName: 
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
-function entryLabel(event: EventRecord): string {
+function entryLabel(event: EventRecord, timeZone: string, now: Date): string {
+  if (eventPrices(event).length > 0) return 'prices';
   if (event.price_type === 'free') return 'Free';
   if (event.price_type === 'paid') return event.ticket_price != null ? `Paid, ${formatInr(event.ticket_price)}` : 'Paid';
   return '';
+}
+
+function entryPrices(
+  event: EventRecord,
+  timeZone: string,
+  now: Date,
+): Array<EventPrice & { amountLabel: string; till: string; ended: boolean }> {
+  const today = cityToday(timeZone, now);
+  return eventPrices(event).map((price) => ({
+    ...price,
+    amountLabel: priceAmountLabel(price.amount),
+    till: price.last_date ? tillLabel(price.last_date, today) : '',
+    ended: !priceOpen(price, today),
+  }));
 }
 
 function registrationAction(href: string): { label: string; kind: 'instagram' | 'whatsapp' | 'register' | 'tickets' | 'details' } {

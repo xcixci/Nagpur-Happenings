@@ -13,6 +13,7 @@ import {
   type TimedEvent,
 } from '../lib/calendar.ts';
 import { cityToday, clockTime, hasEnded, isPastEvent } from '../lib/format.ts';
+import { refreshPrices, watchPriceMidnight } from './prices.ts';
 
 function watchImage(img: HTMLImageElement, fail: () => void): void {
   if (img.dataset.watched === 'true') return;
@@ -829,8 +830,13 @@ export function startCalendar(): void {
   }
 
   syncEnded(root, timeZone, now);
+  refreshPrices(timeZone, now);
   readUrl(root);
   applyFilters(root);
   bindFilters(root);
   watchFrames(root);
+  watchPriceMidnight(timeZone, () => {
+    refreshPrices(timeZone);
+    applyFilters(root);
+  });
 }

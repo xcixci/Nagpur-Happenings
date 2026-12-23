@@ -2,7 +2,8 @@
 import EventMedia from './EventMedia.astro';
 import { categoryIcon } from '../lib/category-icons';
 import { organiserProfile, venueProfile } from '../lib/directory';
-import { cardModel, hasEnded, imageUrl, isQuiet, shortDate, timeRange } from '../lib/format';
+import { cardModel, cityToday, hasEnded, imageUrl, isQuiet, shortDate, timeRange } from '../lib/format';
+import { isFreeEvent } from '../lib/prices';
 import { withLocalLogos } from '../lib/logos';
 import type { EventRecord, OrganiserRecord, VenueRecord } from '../lib/sheet-map';
 
@@ -33,6 +34,8 @@ const dateLabel = shortDate(event.date, timeZone);
 const timeLabel = timeRange(event.start_time, event.end_time);
 const icon = quiet ? '' : categoryIcon(event.category);
 const href = `/events/${event.slug}/`;
+const today = cityToday(timeZone);
+const priceKey = isFreeEvent(event, today) ? 'free' : (event.prices?.length ? 'paid' : event.price_type);
 ---
 
 <article
@@ -43,8 +46,10 @@ const href = `/events/${event.slug}/`;
   data-start={event.start_time}
   data-end={event.end_time}
   data-category={event.category}
-  data-price={event.price_type}
+  data-price={priceKey}
   data-status={event.status}
+  data-prices={event.prices?.length ? JSON.stringify(event.prices) : undefined}
+  data-price-fallback={event.price_type}
 >
   <a class="event-card__media" href={href} tabindex="-1" aria-hidden="true">
     <EventMedia
@@ -94,7 +99,7 @@ const href = `/events/${event.slug}/`;
         {profile ? <a href={`/communities/${profile.slug}/`}>{model.by}</a> : model.by}
       </p>
     )}
-    {model.badge && <p class="event-card__meta text-sm">{model.badge}</p>}
+    {model.badge && <p class="event-card__meta text-sm" data-price-label>{model.badge}</p>}
     {event.description.trim() && <p class="event-card__desc mt-1 line-clamp-2 text-sm text-moss">{event.description.trim()}</p>}
   </div>
 </article>

@@ -42,5 +42,5 @@ const model = eventPageModel({
   bandTitle={longDate(event.date)}
   bandHeading="p"
 >
-  <EventArticle model={model} cityName={city.name} />
+  <EventArticle model={model} cityName={city.name} timeZone={city.timezone} />
 </Page>

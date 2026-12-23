@@ -4,6 +4,12 @@
  * until feed_url points at the new sheet.
  */
 
+export interface EventPrice {
+  label: string;
+  amount: number;
+  last_date: string;
+}
+
 export interface EventRecord {
   id: string;
   slug: string;
@@ -24,6 +30,7 @@ export interface EventRecord {
   registration_url: string;
   price_type: 'free' | 'paid' | '';
   ticket_price: number | null;
+  prices: EventPrice[];
   cover_image_url: string;
   who_can_join: string[];
   vibe_tags: string[];
@@ -128,6 +135,7 @@ const eventHeaders = {
   registration_url: 'Registration URL',
   price_type: 'Free or Paid',
   ticket_price: 'Ticket Price',
+  prices: 'Prices',
   cover_image_url: 'Cover Image URL',
   who_can_join: 'Who can join',
   vibe_tags: 'Vibe tags',
@@ -301,6 +309,7 @@ function mapEvents(
       registration_url: cell(row, keys.registration_url),
       price_type: priceType(cell(row, keys.price_type)),
       ticket_price: ticketPrice(cell(row, keys.ticket_price)),
+      prices: 'prices' in keys ? parsePrices(cell(row, keys.prices), id) : [],
       cover_image_url: cell(row, keys.cover_image_url),
       who_can_join: list(cell(row, keys.who_can_join)),
       vibe_tags: list(cell(row, keys.vibe_tags)),
@@ -582,6 +591,26 @@ function ticketPrice(value: string): number | null {
   const cleaned = value.replace(/₹/g, '').replace(/\/-/g, '').replace(/rs\.?/gi, '').replace(/,/g, '').trim();
   if (!/^\d+(\.\d+)?$/.test(cleaned)) return null;
   return Number(cleaned);
+}
+
+function parsePrices(value: string, eventId: string): EventPrice[] {
+  if (!value.trim()) return [];
+  const prices: EventPrice[] = [];
+  for (const raw of value.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const parts = line.split('|').map((part) => part.trim());
+    const label = parts[0] ?? '';
+    const amount = parts[1] != null ? ticketPrice(parts[1]) : null;
+    const lastRaw = parts[2] ?? '';
+    const last_date = lastRaw ? isoDate(lastRaw) : '';
+    if (parts.length < 2 || parts.length > 3 || !label || amount == null || (lastRaw && !last_date)) {
+      console.warn(`Event ${eventId}: skipped unreadable Prices line: ${line}`);
+      continue;
+    }
+    prices.push({ label, amount, last_date });
+  }
+  return prices;
 }
 
 function priceType(value: string): 'free' | 'paid' | '' {

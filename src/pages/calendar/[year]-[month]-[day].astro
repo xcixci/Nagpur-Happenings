@@ -17,6 +17,7 @@ import {
   type YearMonth,
 } from '../../lib/calendar';
 import { cityToday, longDate, mediumDate, parseIso } from '../../lib/format';
+import { isFreeEvent } from '../../lib/prices';
 import { loadSnapshot } from '../../lib/snapshot';
 
 export function getStaticPaths() {
@@ -47,7 +48,7 @@ const events = eventsOn(listed, date);
 const ym: YearMonth = { year: parsed.year, month: parsed.month };
 const monthLabel = `${monthName(ym)} ${parsed.year}`;
 const heading = `Events in ${city.name} on ${longDate(date)}`;
-const free = events.filter((event) => event.price_type === 'free').length;
+const free = events.filter((event) => isFreeEvent(event, today)).length;
 const bandSub = `${events.length === 1 ? '1 event' : `${events.length} events`} · ${free} with free entry`;
 const step = (iso: string | null) => (iso ? { href: dayPath(iso), label: longDate(iso) } : null);
 const origin = Astro.site?.origin ?? `https://${city.domain}`;
