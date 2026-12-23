@@ -1,0 +1,24 @@
+---
+import Page from '../layouts/Page.astro';
+import { city } from '../lib/city';
+
+const title = `You're offline · ${city.name} Happenings`;
+const description = "You're offline. Events will load when you're back online.";
+---
+
+<Page title={title} description={description} noindex bandTitle="You're offline">
+  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+    <p class="max-w-prose">{description}</p>
+    <p class="mt-5">
+      <button class="btn-yellow" type="button" data-offline-retry>Try again</button>
+    </p>
+    <noscript>
+      <p class="mt-3"><a class="text-ink underline" href="/">Open the calendar</a></p>
+    </noscript>
+  </main>
+  <script is:inline>
+    document.querySelector('[data-offline-retry]')?.addEventListener('click', function () {
+      location.reload();
+    });
+  </script>
+</Page>
