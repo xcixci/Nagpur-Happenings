@@ -1,5 +1,6 @@
 ---
 import InstallApp from '../components/InstallApp.astro';
+import IosInstallHelp from '../components/IosInstallHelp.astro';
 import Page from '../layouts/Page.astro';
 import { city } from '../lib/city';
 
@@ -29,9 +30,8 @@ const jsonLd = {
       <li>Tap Install app, then Install.</li>
     </ol>
     <h2 class="mt-6 font-serif text-2xl font-semibold">iPhone and iPad</h2>
-    <ol class="mt-2 max-w-prose list-decimal pl-5">
-      <li>Open this page in Safari.</li>
-      <li>Tap Share, then Add to Home Screen, then Add.</li>
-    </ol>
+    <div class="mt-2 max-w-prose">
+      <IosInstallHelp />
+    </div>
   </main>
 </Page>

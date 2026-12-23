@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from './Base.astro';
 import Icon from '../components/Icon.astro';
 import InstallApp from '../components/InstallApp.astro';
+import IosInstallHelp from '../components/IosInstallHelp.astro';
 import PageBand from '../components/PageBand.astro';
 import SiteActions from '../components/SiteActions.astro';
 import SponsorSlot from '../components/SponsorSlot.astro';
@@ -152,14 +153,10 @@ const blogPosts = blogHasFiles() ? publishedPosts(await getCollection('blog'), t
       <InstallApp />
     </div>
   </footer>
-  <div class="install-sheet" data-install-sheet hidden>
+  <div class="install-sheet" data-install-sheet data-app-url={`https://${city.domain}/app/`} hidden>
     <div class="install-sheet__panel" role="dialog" aria-labelledby="install-sheet-title">
       <h2 id="install-sheet-title">Add to Home Screen</h2>
-      <ol>
-        <li>Tap Share</li>
-        <li>Tap Add to Home Screen</li>
-        <li>Tap Add</li>
-      </ol>
+      <IosInstallHelp sheet />
       <button class="btn-outline" type="button" data-install-close>Close</button>
     </div>
   </div>

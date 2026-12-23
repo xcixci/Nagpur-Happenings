@@ -326,6 +326,48 @@
   padding-left: 1.25rem;
 }
 
+.ios-help__intro {
+  margin: 0 0 0.75rem;
+}
+
+.ios-help__steps {
+  margin: 0 0 0.75rem;
+  padding-left: 1.5rem;
+  list-style: decimal;
+}
+
+.ios-help__steps li {
+  margin: 0.45rem 0;
+  padding-left: 0.25rem;
+}
+
+.ios-help__step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.ios-help__share {
+  flex: none;
+  margin-top: 0.1rem;
+}
+
+.ios-help__note {
+  margin: 0 0 0.75rem;
+}
+
+.ios-help [hidden] {
+  display: none;
+}
+
+.install-sheet__panel .ios-help {
+  margin-bottom: 1rem;
+}
+
+.install-sheet__panel .btn-outline {
+  margin-top: 0.25rem;
+}
+
 @media (display-mode: standalone) {
   [data-install-root] { display: none; }
 }

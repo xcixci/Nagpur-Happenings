@@ -1,0 +1,34 @@
+---
+interface Props {
+  sheet?: boolean;
+}
+
+const { sheet = false } = Astro.props;
+---
+
+<div class:list={['ios-help', sheet && 'ios-help--sheet']} data-ios-help>
+  <div data-ios-safari>
+    <p class="ios-help__intro">iPhone needs you to do this yourself. It takes 3 taps.</p>
+    <ol class="ios-help__steps">
+      <li>
+        <span class="ios-help__step">
+          <svg class="ios-help__share" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"></path>
+            <path d="M8 7l4-4 4 4"></path>
+            <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path>
+          </svg>
+          <span>Tap the Share icon in the browser toolbar. That is the browser’s own Share icon, not a button on this page.</span>
+        </span>
+      </li>
+      <li>Tap Add to Home Screen.</li>
+      <li>Tap Add.</li>
+    </ol>
+    <p class="ios-help__note" data-ios-safari-only>Can't see Share? Tap the ••• menu first.</p>
+    <p class="ios-help__note" data-ios-other-browser>Not in the list? Open this page in Safari.</p>
+  </div>
+  <div data-ios-inapp hidden>
+    <p class="ios-help__intro">Open this page in Safari to install</p>
+    <button class="btn-outline" type="button" data-copy-app-link>Copy link</button>
+    <p class="ios-help__note" data-copy-app-status hidden></p>
+  </div>
+</div>
