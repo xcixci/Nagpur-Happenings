@@ -1,10 +1,12 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { city } from '../src/lib/city.ts';
+import { communityPhotos } from '../src/lib/community-photos.ts';
+import { taglineOf, verifiedOrganisers } from '../src/lib/directory.ts';
 import { cardModel, type CardModel } from '../src/lib/format.ts';
-import { withLocalLogos } from '../src/lib/logos.ts';
+import { localLogo, withLocalLogos } from '../src/lib/logos.ts';
 import type { EventRecord, OrganiserRecord } from '../src/lib/sheet-map.ts';
 
 const MAX_BYTES = 300 * 1024;
@@ -106,6 +108,58 @@ async function main(): Promise<void> {
     console.log(`  ${share.file}  q${quality}  ${kb} KB  ${share.title}`);
   }
   await sharePage.close();
+
+  const communityPage = await browser.newPage({
+    viewport: { width: 1200, height: 630 },
+    deviceScaleFactor: 1,
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  });
+  communityPage.setDefaultTimeout(30000);
+  await communityPage.goto(pathToFileURL(resolve(here, 'community-card.html')).href);
+  await communityPage.addStyleTag({ content: fontCss() });
+  let communityCards = 0;
+  for (const organiser of verifiedOrganisers(snapshot.organisers ?? [])) {
+    if (!/^[\w-]+$/.test(organiser.id)) {
+      console.warn(`  skip ${organiser.id}: id cannot be a file name`);
+      continue;
+    }
+    try {
+      const photos = communityPhotos(organiser.id);
+      const coverFile = photos.cover ? resolve(root, 'public', photos.cover.slice(1)) : '';
+      const logoPath = localLogo(organiser.id);
+      const logoFile = logoPath ? resolve(root, 'public', logoPath.slice(1)) : '';
+      const image = coverFile && existsSync(coverFile)
+        ? pathToFileURL(coverFile).href
+        : logoFile && existsSync(logoFile)
+          ? pathToFileURL(logoFile).href
+          : '';
+      const imageKind = coverFile && existsSync(coverFile) ? 'cover' : image ? 'logo' : '';
+      const mode = await communityPage.evaluate(async (card) => {
+        const render = globalThis.renderCommunityCard;
+        if (!render) throw new Error('renderCommunityCard is missing');
+        return render(card);
+      }, {
+        title: organiser.name,
+        tagline: taglineOf(organiser),
+        domain: city.domain,
+        tile: organiser.category || organiser.name,
+        image,
+        imageKind,
+      });
+      const { bytes, quality } = await jpegUnderLimit((qualityLevel) =>
+        communityPage.locator('#card').screenshot({ type: 'jpeg', quality: qualityLevel }));
+      if (bytes.length > MAX_BYTES) oversized.push(organiser.id);
+      writeFileSync(resolve(outDir, `${organiser.id}.jpg`), bytes);
+      communityCards += 1;
+      const kb = Math.round(bytes.length / 1024);
+      console.log(`  ${organiser.id}  ${String(mode).padEnd(6)} q${quality}  ${kb} KB  ${organiser.name}`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn(`  ${organiser.id}  skipped: ${message}`);
+    }
+  }
+  await communityPage.close();
+  console.log(`Community cards: ${communityCards}`);
 
   for (const event of events) {
     if (!/^[\w-]+$/.test(event.id)) {

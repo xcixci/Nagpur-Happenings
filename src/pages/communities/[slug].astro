@@ -7,6 +7,19 @@ import { eventsFor, usedCategories } from '../../lib/calendar';
 import { categoryIcon } from '../../lib/category-icons';
 import { city } from '../../lib/city';
 import {
+  communityCardPath,
+  communityJoin,
+  communityPageDescription,
+  communityPageTitle,
+  meetupPlace,
+  meetupPrice,
+  meetupWhen,
+  nextPublishedMeetup,
+  photoAlt,
+  usualSchedule,
+} from '../../lib/community';
+import { communityPhotos } from '../../lib/community-photos';
+import {
   costScale,
   meetsLabel,
   organiserTypeLabel,
@@ -39,6 +52,7 @@ const today = cityToday(city.timezone);
 const events = eventsFor(snap.events, 'organiser_id', organiser.id);
 const categories = usedCategories(snap.categories, events);
 const logo = localLogo(organiser.id);
+const photos = communityPhotos(organiser.id);
 const tagline = taglineOf(organiser);
 const type = organiserTypeLabel(organiser.type);
 const since = sinceLabel(organiser.founded);
@@ -46,10 +60,16 @@ const cost = costScale(organiser);
 const alcohol = servesAlcohol(organiser);
 const tags = organiser.tags.slice(0, 5);
 const description = organiser.description.trim();
-const summary = tagline || description.slice(0, 180) || `${organiser.name} in ${city.name}.`;
+const pageTitle = communityPageTitle(organiser.name, city.name);
+const summary = communityPageDescription(organiser) || `${organiser.name} in ${city.name}.`;
+const cardPath = communityCardPath(organiser.id);
 const meets = meetsLabel(organiser.meeting_frequency);
 const usual = usualLine(organiser.usual_time);
 const emptyUpcoming = instagramLater(organiser.instagram_url);
+const nextMeetup = nextPublishedMeetup(events, organiser.id, city.timezone);
+const join = communityJoin(organiser);
+const schedule = usualSchedule(organiser);
+const alt = photoAlt(organiser.name);
 
 function instagramLater(url: string): string {
   return httpUrl(url)
@@ -93,6 +113,7 @@ const organization: Record<string, unknown> = {
 if (description) organization.description = description;
 else if (tagline) organization.description = tagline;
 if (logo) organization.logo = new URL(logo, origin).href;
+if (photos.cover) organization.image = new URL(photos.cover, origin).href;
 const sameAs = [instagram, whatsapp, ...linkList(organiser.other_links)].filter(Boolean);
 if (sameAs.length) organization.sameAs = sameAs;
 if (organiser.area) {
@@ -114,9 +135,27 @@ const breadcrumb = {
     { '@type': 'ListItem', position: 3, name: organiser.name, item: pageUrl },
   ],
 };
+
+const nextWhen = nextMeetup ? meetupWhen(nextMeetup, city.timezone) : '';
+const nextPlace = nextMeetup ? meetupPlace(nextMeetup) : '';
+const nextPrice = nextMeetup ? meetupPrice(nextMeetup, today) : '';
 ---
 
-<Page title={`${organiser.name} · ${city.name} Happenings`} description={summary} canonical={pageUrl} jsonLd={[organization, breadcrumb]} actions>
+<Page
+  title={pageTitle}
+  socialTitle={pageTitle}
+  description={summary}
+  canonical={pageUrl}
+  image={cardPath}
+  imageAlt={pageTitle}
+  jsonLd={[organization, breadcrumb]}
+  actions
+>
+  {photos.cover && (
+    <div class="community-cover" slot="before-band">
+      <img src={photos.cover} alt={alt} width="1600" height="900" />
+    </div>
+  )}
   <PageBand>
     <p class="band-links">
       <a href="/communities/">← All communities</a>
@@ -137,33 +176,61 @@ const breadcrumb = {
     {tagline && <p class="org-band__tagline">{tagline}</p>}
   </PageBand>
   <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-    <button
-      class="btn-yellow btn-yellow--block"
-      type="button"
-      data-notify
-      data-umami-event="notify_interest"
-      data-umami-event-organiser_id={organiser.id}
-    >
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"></path>
-        <path d="M9 17v1a3 3 0 0 0 6 0v-1"></path>
-      </svg>
-      Notify me about new events
-    </button>
-    <p class="mt-3 max-w-prose" data-notify-note hidden>
-      Coming soon. Meanwhile, follow our <a class="text-ink underline" href={city.whatsapp_channel_url}>WhatsApp channel</a>.
-    </p>
-    <noscript>
-      <p class="mt-3 max-w-prose">
+    <section class="community-next">
+      {nextMeetup ? (
+        <a class="community-next__link" href={`/events/${nextMeetup.slug}/`}>
+          <p class="community-next__kicker">Next meetup</p>
+          <p class="community-next__title">{nextMeetup.title}</p>
+          <p class="community-next__meta">{[nextWhen, nextPlace, nextPrice].filter(Boolean).join(' · ')}</p>
+        </a>
+      ) : (
+        <div>
+          <p class="community-next__kicker">Next meetup</p>
+          <p class="community-next__title">No meetup listed yet</p>
+          {schedule && <p class="community-next__meta">{schedule}</p>}
+        </div>
+      )}
+    </section>
+    {join && (
+      <p class="mt-4">
+        <a
+          class="btn-yellow"
+          href={join.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-umami-event="community_join"
+          data-umami-event-organiser_id={organiser.id}
+        >
+          {join.label}
+        </a>
+      </p>
+    )}
+    {(instagram || whatsapp) && (
+      <p class="community-links">
+        {instagram && <a href={instagram} target="_blank" rel="noopener noreferrer">Instagram</a>}
+        {instagram && whatsapp && <span aria-hidden="true"> · </span>}
+        {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+      </p>
+    )}
+    <div class="community-notify">
+      <button
+        class="btn-outline btn-outline--small"
+        type="button"
+        data-notify
+        data-umami-event="notify_interest"
+        data-umami-event-organiser_id={organiser.id}
+      >
+        Notify me about new events
+      </button>
+      <p class="mt-3 max-w-prose" data-notify-note hidden>
         Coming soon. Meanwhile, follow our <a class="text-ink underline" href={city.whatsapp_channel_url}>WhatsApp channel</a>.
       </p>
-    </noscript>
-    {(instagram || whatsapp) && (
-      <div class="mt-3 flex flex-wrap gap-2">
-        {instagram && <a class="btn-outline" href={instagram} target="_blank" rel="noopener noreferrer">Instagram</a>}
-        {whatsapp && <a class="btn-outline" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp group</a>}
-      </div>
-    )}
+      <noscript>
+        <p class="mt-3 max-w-prose">
+          Coming soon. Meanwhile, follow our <a class="text-ink underline" href={city.whatsapp_channel_url}>WhatsApp channel</a>.
+        </p>
+      </noscript>
+    </div>
     {facts.length > 0 && (
       <dl class="org-facts">
         {facts.map((fact) => (
@@ -189,6 +256,24 @@ const breadcrumb = {
         {description && <p class="mt-3 whitespace-pre-line leading-relaxed">{description}</p>}
         {organiser.founders.trim() && <p class="mt-3">{founderLabel}: {organiser.founders.trim()}</p>}
         {organiser.other_cities.trim() && <p class="mt-3">Also in {organiser.other_cities.trim()}</p>}
+      </section>
+    )}
+    {photos.gallery.length > 0 && (
+      <section class="mt-8">
+        <h2 class="font-serif text-2xl font-semibold">Photos</h2>
+        <div class="community-gallery" data-community-gallery>
+          {photos.gallery.map((src) => (
+            <button class="community-gallery__item" type="button" data-gallery-open={src} data-gallery-alt={alt} aria-label={`Enlarge ${alt}`}>
+              <img src={src} alt={alt} width="800" height="800" loading="lazy" decoding="async" />
+            </button>
+          ))}
+        </div>
+        <dialog class="community-lightbox" data-community-lightbox>
+          <img alt="" />
+          <form method="dialog">
+            <button class="btn-outline" type="submit">Close</button>
+          </form>
+        </dialog>
       </section>
     )}
     {otherLinks.length > 0 && (
@@ -220,6 +305,8 @@ const breadcrumb = {
 <script>
   import { startCalendar } from '../../scripts/calendar';
   import { startNotify } from '../../scripts/notify';
+  import { startCommunityGallery } from '../../scripts/community-gallery';
   startCalendar();
   startNotify();
+  startCommunityGallery();
 </script>

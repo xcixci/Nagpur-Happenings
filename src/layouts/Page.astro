@@ -87,6 +87,7 @@ const blogPosts = blogHasFiles() ? publishedPosts(await getCollection('blog'), t
     })();
   </script>
   {siteSponsor && <SponsorSlot sponsor={siteSponsor} variant="site" />}
+  <slot name="before-band" />
   {(bandTitle || Astro.slots.has('band') || Astro.slots.has('band-links')) && (
     <PageBand title={bandTitle} kicker={bandKicker} sub={bandSub} heading={bandHeading}>
       <slot name="band-links" slot="links" />

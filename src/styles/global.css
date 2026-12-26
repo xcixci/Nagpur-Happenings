@@ -550,6 +550,12 @@
   color: var(--color-on-ink);
 }
 
+.btn-outline--small {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.8rem;
+  font-size: 0.875rem;
+}
+
 .community-box .btn-yellow {
   background: var(--color-ink);
   color: var(--color-on-ink);
@@ -628,6 +634,125 @@
   margin-top: 0.1rem;
   color: var(--color-moss);
   font-weight: 400;
+}
+
+.community-cover {
+  background: var(--color-ink);
+}
+
+.community-cover img {
+  display: block;
+  width: 100%;
+  height: min(52vw, 22rem);
+  object-fit: cover;
+  object-position: center;
+}
+
+.community-next {
+  max-width: 40rem;
+}
+
+.community-next__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.community-next__link:hover .community-next__title,
+.community-next__link:focus-visible .community-next__title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.community-next__kicker {
+  margin: 0;
+  color: var(--color-moss);
+  font-size: 0.875rem;
+}
+
+.community-next__title {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.community-next__meta {
+  margin: 0.35rem 0 0;
+}
+
+.community-links {
+  margin: 0.85rem 0 0;
+}
+
+.community-links a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.community-notify {
+  margin-top: 0.85rem;
+}
+
+.community-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.community-gallery__item {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--color-ink);
+  cursor: pointer;
+}
+
+.community-gallery__item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.community-gallery__item:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.community-lightbox {
+  width: min(96vw, 56rem);
+  max-height: 92vh;
+  padding: 0.75rem;
+  border: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.community-lightbox::backdrop {
+  background: rgb(14 69 28 / 72%);
+}
+
+.community-lightbox img {
+  display: block;
+  width: 100%;
+  max-height: calc(92vh - 5rem);
+  object-fit: contain;
+  background: var(--color-ink);
+}
+
+.community-lightbox form {
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .community-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 :root {
