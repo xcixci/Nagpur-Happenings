@@ -125,7 +125,7 @@ async function main(): Promise<void> {
     }
     try {
       const photos = communityPhotos(organiser.id);
-      const coverFile = photos.cover ? resolve(root, 'public', photos.cover.slice(1)) : '';
+      const coverFile = photos.cover ? resolve(root, 'public', photos.cover.src.slice(1)) : '';
       const logoPath = localLogo(organiser.id);
       const logoFile = logoPath ? resolve(root, 'public', logoPath.slice(1)) : '';
       const image = coverFile && existsSync(coverFile)

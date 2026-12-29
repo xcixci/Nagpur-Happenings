@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
 import sharp from 'sharp';
 
@@ -21,6 +21,19 @@ function sourceFile(dir: string, stem: string): string {
     return SOURCE_EXT.has(ext) && name.slice(0, -ext.length).toLowerCase() === stem;
   });
   return match ? resolve(dir, match) : '';
+}
+
+async function publishPhoto(source: string, dest: string): Promise<number> {
+  const ext = extname(source).toLowerCase();
+  const size = statSync(source).size;
+  if (ext === '.webp' && size <= MAX_BYTES) {
+    const meta = await sharp(source).metadata();
+    if ((meta.width ?? 0) > 0 && (meta.width ?? 0) <= MAX_WIDTH) {
+      copyFileSync(source, dest);
+      return size;
+    }
+  }
+  return writeWebp(source, dest);
 }
 
 async function writeWebp(source: string, dest: string): Promise<number> {
@@ -83,7 +96,7 @@ async function main(): Promise<void> {
       }
       const dest = resolve(outDir, `${stem}.webp`);
       try {
-        const size = await writeWebp(source, dest);
+        const size = await publishPhoto(source, dest);
         saved += 1;
         const kb = Math.round(size / 1024);
         console.log(`  ${id}/${stem}.webp  ${kb} KB`);

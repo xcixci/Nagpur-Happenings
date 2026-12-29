@@ -119,7 +119,19 @@ export function usualSchedule(organiser: OrganiserRecord): string {
   return [meetsLabel(organiser.meeting_frequency), usualLine(organiser.usual_time)].filter(Boolean).join(' · ');
 }
 
-export function photoAlt(name: string): string {
+const PHOTO_ALTS: Record<string, Record<string, string>> = {
+  'ORG-022': {
+    cover: 'Swapbook Nagpur members at a Christmas meetup in a bookshop',
+    '1': 'Swapbook members holding up the books they brought',
+    '2': 'Swapbook members at a book swap meetup',
+    '3': 'Group photo at a Swapbook meetup',
+    '4': 'A smiling reader holding a tall stack of books',
+  },
+};
+
+export function photoAlt(name: string, id = '', stem = ''): string {
+  const specific = PHOTO_ALTS[id]?.[stem];
+  if (specific) return specific;
   return `${name.trim()} meetup photo`;
 }
 

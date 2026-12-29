@@ -72,7 +72,7 @@ const nextMeetup = nextListedMeetup(meetups, city.timezone);
 const meetupJson = JSON.stringify(meetups).replace(/</g, '\\u003c');
 const join = communityJoin(organiser);
 const schedule = usualSchedule(organiser);
-const alt = photoAlt(organiser.name);
+const coverAlt = photos.cover ? photoAlt(organiser.name, organiser.id, photos.cover.stem) : '';
 
 function instagramLater(url: string): string {
   return httpUrl(url)
@@ -116,7 +116,7 @@ const organization: Record<string, unknown> = {
 if (description) organization.description = description;
 else if (tagline) organization.description = tagline;
 if (logo) organization.logo = new URL(logo, origin).href;
-if (photos.cover) organization.image = new URL(photos.cover, origin).href;
+if (photos.cover) organization.image = new URL(photos.cover.src, origin).href;
 const sameAs = [instagram, whatsapp, ...linkList(organiser.other_links)].filter(Boolean);
 if (sameAs.length) organization.sameAs = sameAs;
 if (organiser.area) {
@@ -156,7 +156,7 @@ const nextPrice = nextMeetup ? meetupPrice(nextMeetup, today) : '';
 >
   {photos.cover && (
     <div class="community-cover" slot="before-band">
-      <img src={photos.cover} alt={alt} width="1600" height="900" />
+      <img src={photos.cover.src} alt={coverAlt} width={photos.cover.width} height={photos.cover.height} />
     </div>
   )}
   <PageBand>
@@ -275,11 +275,14 @@ const nextPrice = nextMeetup ? meetupPrice(nextMeetup, today) : '';
       <section class="mt-8">
         <h2 class="font-serif text-2xl font-semibold">Photos</h2>
         <div class="community-gallery" data-community-gallery>
-          {photos.gallery.map((src) => (
-            <button class="community-gallery__item" type="button" data-gallery-open={src} data-gallery-alt={alt} aria-label={`Enlarge ${alt}`}>
-              <img src={src} alt={alt} width="800" height="800" loading="lazy" decoding="async" />
-            </button>
-          ))}
+          {photos.gallery.map((item) => {
+            const alt = photoAlt(organiser.name, organiser.id, item.stem);
+            return (
+              <button class="community-gallery__item" type="button" data-gallery-open={item.src} data-gallery-alt={alt} aria-label={`Enlarge ${alt}`}>
+                <img src={item.src} alt={alt} width={item.width} height={item.height} loading="lazy" decoding="async" />
+              </button>
+            );
+          })}
         </div>
         <dialog class="community-lightbox" data-community-lightbox>
           <img alt="" />
