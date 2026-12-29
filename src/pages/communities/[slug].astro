@@ -19,6 +19,7 @@ import {
   photoAlt,
   usualSchedule,
 } from '../../lib/community';
+import { communityFounder } from '../../lib/community-founders';
 import { communityPhotos } from '../../lib/community-photos';
 import {
   costScale,
@@ -106,6 +107,7 @@ if (organiser.how_to_join) facts.push({ label: 'How to join', value: organiser.h
 if (organiser.languages.length) facts.push({ label: 'Languages', value: organiser.languages.join(', '), note: '' });
 const otherLinks = links.filter((link) => link.label !== 'Instagram' && link.label !== 'WhatsApp');
 const founderLabel = organiser.founders.includes(',') || /\band\b/i.test(organiser.founders) ? 'Founders' : 'Founder';
+const founder = communityFounder(organiser.id);
 
 const organization: Record<string, unknown> = {
   '@context': 'https://schema.org',
@@ -263,12 +265,22 @@ const nextPrice = nextMeetup ? meetupPrice(nextMeetup, today) : '';
         {tags.map((tag) => <li class="rounded-full border border-line-strong px-3 py-1 text-sm">{tag}</li>)}
       </ul>
     )}
-    {(description || organiser.founders.trim() || organiser.other_cities.trim()) && (
+    {(description || organiser.founders.trim() || founder || organiser.other_cities.trim()) && (
       <section class="mt-8">
         <h2 class="font-serif text-2xl font-semibold">About</h2>
         {description && <p class="mt-3 whitespace-pre-line leading-relaxed">{description}</p>}
-        {organiser.founders.trim() && <p class="mt-3">{founderLabel}: {organiser.founders.trim()}</p>}
+        {!founder && organiser.founders.trim() && <p class="mt-3">{founderLabel}: {organiser.founders.trim()}</p>}
         {organiser.other_cities.trim() && <p class="mt-3">Also in {organiser.other_cities.trim()}</p>}
+        {founder && (
+          <div class="community-founder">
+            <img src={founder.photo} alt={founder.alt} width="72" height="72" />
+            <div>
+              <p class="community-founder__name">{founder.name}</p>
+              <p class="community-founder__role">Founder</p>
+              <a href={founder.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+            </div>
+          </div>
+        )}
       </section>
     )}
     {photos.gallery.length > 0 && (
