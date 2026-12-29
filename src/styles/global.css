@@ -646,6 +646,23 @@
   height: auto;
 }
 
+@media (min-width: 768px) {
+  .community-cover {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 64rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    background: transparent;
+  }
+
+  .community-cover img {
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: var(--color-ink);
+  }
+}
+
 .community-next {
   max-width: 40rem;
 }
@@ -733,12 +750,21 @@
 }
 
 .community-lightbox {
+  margin: auto;
   width: min(96vw, 56rem);
-  max-height: 92vh;
+  max-width: calc(100vw - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
   padding: 0.75rem;
+  overflow: hidden;
   border: 0;
   background: var(--color-paper);
   color: var(--color-ink);
+}
+
+.community-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .community-lightbox::backdrop {
@@ -747,13 +773,16 @@
 
 .community-lightbox img {
   display: block;
-  width: 100%;
-  max-height: calc(92vh - 5rem);
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 7rem);
   object-fit: contain;
   background: var(--color-ink);
 }
 
 .community-lightbox form {
+  flex: none;
   margin-top: 0.75rem;
 }
 
