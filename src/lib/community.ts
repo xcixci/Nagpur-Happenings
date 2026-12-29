@@ -120,6 +120,13 @@ export function usualSchedule(organiser: OrganiserRecord): string {
 }
 
 const PHOTO_ALTS: Record<string, Record<string, string>> = {
+  'ORG-012': {
+    cover: 'Versaara members at a meetup in a bookshop',
+    '1': 'Versaara members holding up Versaara cards',
+    '2': 'Versaara members in festive clothes at a meetup',
+    '3': 'People writing at a table during a Versaara meetup',
+    '4': 'Someone reading to the group at a Versaara meetup',
+  },
   'ORG-022': {
     cover: 'Swapbook Nagpur members at a Christmas meetup in a bookshop',
     '1': 'Swapbook members holding up the books they brought',
