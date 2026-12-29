@@ -235,6 +235,18 @@ export function isPastEvent(
   );
 }
 
+/** The instant `hasEnded` becomes true: the end time, or midnight if none was set. */
+export function endedAt(
+  event: Pick<EventRecord, 'date' | 'start_time' | 'end_time'>,
+  timeZone: string,
+): Date {
+  const overnight = Boolean(
+    event.end_time && event.start_time && minutes(event.end_time) <= minutes(event.start_time),
+  );
+  if (event.end_time) return wallToUtc(overnight ? addDays(event.date, 1) : event.date, event.end_time, timeZone);
+  return wallToUtc(addDays(event.date, 1), '00:00', timeZone);
+}
+
 export function httpUrl(value: string): string {
   let s = value.trim();
   if (!s) return '';

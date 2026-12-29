@@ -2,7 +2,22 @@ import { compareEvents } from './calendar.ts';
 import { meetsLabel, taglineOf, usualLine } from './directory.ts';
 import { httpUrl, isPastEvent, linkList, mediumDate, timeRange } from './format.ts';
 import { cardPriceLabel } from './prices.ts';
-import type { EventRecord, OrganiserRecord } from './sheet-map.ts';
+import type { EventPrice, EventRecord, OrganiserRecord } from './sheet-map.ts';
+
+export interface ListedMeetup {
+  slug: string;
+  title: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  status: 'published' | 'cancelled';
+  venue_name: string;
+  area: string;
+  price_type: 'free' | 'paid' | '';
+  ticket_price: number | null;
+  prices: EventPrice[];
+  register_href: string;
+}
 
 export interface CommunityJoin {
   href: string;
@@ -17,11 +32,21 @@ export function communityPageTitle(name: string, cityName: string): string {
   return `${trimmed}: meetups and events in ${cityName}`;
 }
 
-export function communityPageDescription(organiser: OrganiserRecord): string {
-  const tagline = taglineOf(organiser);
+function endsWithStop(text: string): boolean {
+  return /(?:[!?.…]|\p{Extended_Pictographic}\uFE0F?)$/u.test(text);
+}
+
+function finishSentence(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed || endsWithStop(trimmed)) return trimmed;
+  return `${trimmed}.`;
+}
+
+export function communityPageDescription(organiser: OrganiserRecord, cityName: string): string {
+  const tagline = finishSentence(taglineOf(organiser));
   const area = organiser.area.trim();
-  if (tagline && area) return `${tagline} ${area}.`;
-  return tagline || area;
+  const place = area && area.toLowerCase() !== 'varies' ? `Meets in ${area}, ${cityName}.` : '';
+  return [tagline, place].filter(Boolean).join(' ');
 }
 
 export function communityJoin(organiser: OrganiserRecord): CommunityJoin | null {
@@ -29,44 +54,64 @@ export function communityJoin(organiser: OrganiserRecord): CommunityJoin | null 
   const whatsapp = httpUrl(organiser.whatsapp_url);
   const instagram = httpUrl(organiser.instagram_url);
   if (how.includes('whatsapp') && whatsapp) return { href: whatsapp, label: 'Join on WhatsApp' };
+  if (/\bdm\b/.test(how) && how.includes('instagram') && instagram) {
+    return { href: instagram, label: 'Message on Instagram' };
+  }
   if (how.includes('instagram') && instagram) return { href: instagram, label: 'RSVP on Instagram' };
-  if (instagram) return { href: instagram, label: 'Instagram' };
+  if (instagram) return { href: instagram, label: 'Follow on Instagram' };
   if (whatsapp) return { href: whatsapp, label: 'WhatsApp' };
   const other = linkList(organiser.other_links)[0];
   if (other) return { href: other, label: 'Website' };
   return null;
 }
 
-export function nextPublishedMeetup(
-  events: EventRecord[],
-  organiserId: string,
+export function listedMeetups(events: EventRecord[]): ListedMeetup[] {
+  return events
+    .filter((event) => event.status === 'published')
+    .map((event) => ({
+      slug: event.slug,
+      title: event.title,
+      date: event.date,
+      start_time: event.start_time,
+      end_time: event.end_time,
+      status: event.status,
+      venue_name: event.venue_name,
+      area: event.area,
+      price_type: event.price_type,
+      ticket_price: event.ticket_price,
+      prices: event.prices ?? [],
+      register_href: httpUrl(event.registration_url),
+    }));
+}
+
+export function nextListedMeetup(
+  events: ListedMeetup[],
   timeZone: string,
   now = new Date(),
-): EventRecord | undefined {
-  return events
-    .filter(
-      (event) =>
-        event.organiser_id === organiserId &&
-        event.status === 'published' &&
-        !isPastEvent(event, timeZone, now),
-    )
+): ListedMeetup | undefined {
+  return [...events]
+    .filter((event) => event.status === 'published' && !isPastEvent(event, timeZone, now))
     .sort((a, b) => {
       if (a.date !== b.date) return a.date < b.date ? -1 : 1;
       return compareEvents(a, b);
     })[0];
 }
 
-export function meetupWhen(event: EventRecord, timeZone: string, now = new Date()): string {
+export function meetupWhen(
+  event: Pick<EventRecord, 'date' | 'start_time' | 'end_time'>,
+  timeZone: string,
+  now = new Date(),
+): string {
   const date = mediumDate(event.date, timeZone, now);
   const time = timeRange(event.start_time, event.end_time) || 'Time to be confirmed';
   return [date, time].filter(Boolean).join(' · ');
 }
 
-export function meetupPlace(event: EventRecord): string {
+export function meetupPlace(event: Pick<EventRecord, 'venue_name' | 'area'>): string {
   return [event.venue_name, event.area].filter(Boolean).join(', ');
 }
 
-export function meetupPrice(event: EventRecord, today: string): string {
+export function meetupPrice(event: Pick<EventRecord, 'prices' | 'price_type' | 'ticket_price'>, today: string): string {
   return cardPriceLabel(event, today).badge;
 }
 

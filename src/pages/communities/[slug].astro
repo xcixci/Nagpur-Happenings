@@ -11,10 +11,11 @@ import {
   communityJoin,
   communityPageDescription,
   communityPageTitle,
+  listedMeetups,
   meetupPlace,
   meetupPrice,
   meetupWhen,
-  nextPublishedMeetup,
+  nextListedMeetup,
   photoAlt,
   usualSchedule,
 } from '../../lib/community';
@@ -61,12 +62,14 @@ const alcohol = servesAlcohol(organiser);
 const tags = organiser.tags.slice(0, 5);
 const description = organiser.description.trim();
 const pageTitle = communityPageTitle(organiser.name, city.name);
-const summary = communityPageDescription(organiser) || `${organiser.name} in ${city.name}.`;
+const summary = communityPageDescription(organiser, city.name) || `${organiser.name} in ${city.name}.`;
 const cardPath = communityCardPath(organiser.id);
 const meets = meetsLabel(organiser.meeting_frequency);
 const usual = usualLine(organiser.usual_time);
 const emptyUpcoming = instagramLater(organiser.instagram_url);
-const nextMeetup = nextPublishedMeetup(events, organiser.id, city.timezone);
+const meetups = listedMeetups(events);
+const nextMeetup = nextListedMeetup(meetups, city.timezone);
+const meetupJson = JSON.stringify(meetups).replace(/</g, '\\u003c');
 const join = communityJoin(organiser);
 const schedule = usualSchedule(organiser);
 const alt = photoAlt(organiser.name);
@@ -176,20 +179,30 @@ const nextPrice = nextMeetup ? meetupPrice(nextMeetup, today) : '';
     {tagline && <p class="org-band__tagline">{tagline}</p>}
   </PageBand>
   <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-    <section class="community-next">
-      {nextMeetup ? (
-        <a class="community-next__link" href={`/events/${nextMeetup.slug}/`}>
-          <p class="community-next__kicker">Next meetup</p>
-          <p class="community-next__title">{nextMeetup.title}</p>
-          <p class="community-next__meta">{[nextWhen, nextPlace, nextPrice].filter(Boolean).join(' · ')}</p>
-        </a>
-      ) : (
-        <div>
-          <p class="community-next__kicker">Next meetup</p>
-          <p class="community-next__title">No meetup listed yet</p>
-          {schedule && <p class="community-next__meta">{schedule}</p>}
-        </div>
-      )}
+    <section class="community-next" data-community-next data-timezone={city.timezone} data-schedule={schedule}>
+      <script is:inline type="application/json" data-community-meetups set:html={meetupJson}></script>
+      <div data-community-next-live>
+        {nextMeetup ? (
+          <>
+            <a class="community-next__link" href={`/events/${nextMeetup.slug}/`}>
+              <p class="community-next__kicker">Next meetup</p>
+              <p class="community-next__title">{nextMeetup.title}</p>
+              <p class="community-next__meta">{[nextWhen, nextPlace, nextPrice].filter(Boolean).join(' · ')}</p>
+            </a>
+            {nextMeetup.register_href && (
+              <p class="community-next__register">
+                <a href={nextMeetup.register_href} target="_blank" rel="noopener noreferrer">Register for this meetup</a>
+              </p>
+            )}
+          </>
+        ) : (
+          <div>
+            <p class="community-next__kicker">Next meetup</p>
+            <p class="community-next__title">No meetup listed yet</p>
+            {schedule && <p class="community-next__meta">{schedule}</p>}
+          </div>
+        )}
+      </div>
     </section>
     {join && (
       <p class="mt-4">
@@ -306,7 +319,9 @@ const nextPrice = nextMeetup ? meetupPrice(nextMeetup, today) : '';
   import { startCalendar } from '../../scripts/calendar';
   import { startNotify } from '../../scripts/notify';
   import { startCommunityGallery } from '../../scripts/community-gallery';
+  import { startCommunityNext } from '../../scripts/community-next';
   startCalendar();
   startNotify();
   startCommunityGallery();
+  startCommunityNext();
 </script>

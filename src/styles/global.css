@@ -682,6 +682,16 @@
   margin: 0.35rem 0 0;
 }
 
+.community-next__register {
+  margin: 0.45rem 0 0;
+}
+
+.community-next__register a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .community-links {
   margin: 0.85rem 0 0;
 }
