@@ -643,9 +643,7 @@
 .community-cover img {
   display: block;
   width: 100%;
-  height: min(52vw, 22rem);
-  object-fit: cover;
-  object-position: center;
+  height: auto;
 }
 
 .community-next {
@@ -711,6 +709,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
   margin-top: 0.85rem;
+  align-items: start;
 }
 
 .community-gallery__item {
@@ -725,8 +724,7 @@
 .community-gallery__item img {
   display: block;
   width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
+  height: auto;
 }
 
 .community-gallery__item:focus-visible {
