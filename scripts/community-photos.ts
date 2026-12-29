@@ -106,6 +106,20 @@ async function main(): Promise<void> {
         console.warn(`  ${id}/${stem}  skipped: ${message}`);
       }
     }
+    const founder = sourceFile(sourceDir, 'founder');
+    if (founder) {
+      const dest = resolve(outDir, 'founder.webp');
+      try {
+        const size = await publishPhoto(founder, dest);
+        saved += 1;
+        const kb = Math.round(size / 1024);
+        console.log(`  ${id}/founder.webp  ${kb} KB`);
+        if (size > MAX_BYTES) oversized.push(`${id}/founder.webp`);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.warn(`  ${id}/founder  skipped: ${message}`);
+      }
+    }
   }
   console.log(`Community photos: ${saved}`);
   if (oversized.length > 0) {

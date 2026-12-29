@@ -721,6 +721,43 @@
   margin-top: 0.85rem;
 }
 
+.community-founder {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.community-founder img {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--color-paper-deep);
+}
+
+.community-founder__name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.community-founder__role {
+  margin: 0.1rem 0 0;
+  color: var(--color-moss);
+}
+
+.community-founder a {
+  display: inline-block;
+  margin-top: 0.15rem;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .community-gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
