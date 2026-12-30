@@ -12,8 +12,8 @@ const organisers = verifiedOrganisers(snap.organisers);
 const categories = usedCategories(snap.categories, organisers);
 const origin = Astro.site?.origin ?? `https://${city.domain}`;
 const pageUrl = new URL('/communities/', origin).href;
-const title = `Communities · ${city.name} Happenings`;
-const description = `Communities, clubs and groups in ${city.name}.`;
+const title = `Communities, clubs and groups in ${city.name} · ${city.name} Happenings`;
+const description = `Find ${organisers.length} communities, clubs and groups in ${city.name}, with what they do, when they meet and how to join.`;
 const welcome = `Every listing on ${city.name} Happenings is expected to welcome everyone.`;
 const jsonLd = {
   '@context': 'https://schema.org',

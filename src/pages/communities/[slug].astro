@@ -20,6 +20,7 @@ import {
   usualSchedule,
 } from '../../lib/community';
 import { communityFounder } from '../../lib/community-founders';
+import { communitySearchCopy } from '../../lib/community-search';
 import { communityPhotos } from '../../lib/community-photos';
 import {
   costScale,
@@ -62,8 +63,9 @@ const cost = costScale(organiser);
 const alcohol = servesAlcohol(organiser);
 const tags = organiser.tags.slice(0, 5);
 const description = organiser.description.trim();
-const pageTitle = communityPageTitle(organiser.name, city.name);
-const summary = communityPageDescription(organiser, city.name) || `${organiser.name} in ${city.name}.`;
+const search = communitySearchCopy(organiser.id);
+const pageTitle = search?.title ?? communityPageTitle(organiser.name, city.name);
+const summary = communityPageDescription(organiser, city.name, search?.summary) || `${organiser.name} in ${city.name}.`;
 const cardPath = communityCardPath(organiser.id);
 const meets = meetsLabel(organiser.meeting_frequency);
 const usual = usualLine(organiser.usual_time);
@@ -99,6 +101,8 @@ for (const href of linkList(organiser.other_links)) {
 }
 
 const facts: { label: string; value: string; note: string }[] = [];
+const category = organiser.sub_category || organiser.category;
+if (category) facts.push({ label: 'Category', value: category, note: '' });
 if (meets || usual) facts.push({ label: 'Meets', value: meets || usual, note: meets && usual ? usual : '' });
 if (organiser.area) facts.push({ label: 'Area', value: organiser.area, note: '' });
 if (organiser.turnout) facts.push({ label: 'Group size', value: organiser.turnout, note: '' });
@@ -121,15 +125,18 @@ if (logo) organization.logo = new URL(logo, origin).href;
 if (photos.cover) organization.image = new URL(photos.cover.src, origin).href;
 const sameAs = [instagram, whatsapp, ...linkList(organiser.other_links)].filter(Boolean);
 if (sameAs.length) organization.sameAs = sameAs;
-if (organiser.area) {
+organization.areaServed = { '@type': 'City', name: city.name };
+const area = organiser.area.trim();
+if (area && area.toLowerCase() !== 'varies') {
   organization.address = {
     '@type': 'PostalAddress',
-    addressLocality: organiser.area,
-    addressRegion: city.name,
+    streetAddress: area,
+    addressLocality: city.name,
     addressCountry: 'IN',
   };
 }
-if (organiser.founders.trim()) organization.founder = { '@type': 'Person', name: organiser.founders.trim() };
+const founderNames = organiser.founders.split(/,|\band\b/i).map((name) => name.trim()).filter(Boolean);
+if (founderNames.length) organization.founder = founderNames.map((name) => ({ '@type': 'Person', name }));
 
 const breadcrumb = {
   '@context': 'https://schema.org',

@@ -42,8 +42,9 @@ function finishSentence(text: string): string {
   return `${trimmed}.`;
 }
 
-export function communityPageDescription(organiser: OrganiserRecord, cityName: string): string {
-  const tagline = finishSentence(taglineOf(organiser));
+/** `summary` replaces the tagline when a community has its own search copy. */
+export function communityPageDescription(organiser: OrganiserRecord, cityName: string, summary = ''): string {
+  const tagline = finishSentence(summary || taglineOf(organiser));
   const area = organiser.area.trim();
   const place = area && area.toLowerCase() !== 'varies' ? `Meets in ${area}, ${cityName}.` : '';
   return [tagline, place].filter(Boolean).join(' ');

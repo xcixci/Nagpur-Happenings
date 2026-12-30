@@ -1,0 +1,68 @@
+{
+  "nagpur": {
+    "ORG-003": {
+      "title": "Nagpur Nerds: movie, TV and pop culture quizzes",
+      "summary": "Themed quizzes, trivia nights and discussions in Nagpur for fans of movies, TV shows and pop culture."
+    },
+    "ORG-004": {
+      "title": "Reading Keeda Library: books for all ages in Nagpur",
+      "summary": "A Nagpur library for children and adults, with over 7,000 books and magazines in English, Hindi and Marathi, home delivery and reading activities."
+    },
+    "ORG-005": {
+      "title": "JAB Club: art workshops and meetups in Nagpur",
+      "summary": "Creative art workshops and relaxed, phone-free meetups in Nagpur for making things and meeting people on your day off."
+    },
+    "ORG-012": {
+      "title": "Versaara: poetry, writing and music in Nagpur",
+      "summary": "A creative community in Nagpur for literature, poetry and music, with a safe space for new voices."
+    },
+    "ORG-014": {
+      "title": "Pint of View Nagpur: lectures in bars and cafes",
+      "summary": "Professors and experts give talks over drinks in Nagpur's bars and cafes."
+    },
+    "ORG-018": {
+      "title": "Orange Hunter: ADHD and mental health meetups in Nagpur",
+      "summary": "Small, confidential cafe meetups in Nagpur for neurodivergent people and anyone living with ADHD, autism, dyslexia, anxiety or depression. Peer conversation, not therapy."
+    },
+    "ORG-019": {
+      "title": "KaSá.Co: board games community in Nagpur",
+      "summary": "Play board games, meet new people and take a digital detox with this Nagpur gaming community."
+    },
+    "ORG-020": {
+      "title": "The YouthVerse: open mics, games and meetups in Nagpur",
+      "summary": "Open mics, treasure hunts, creative workshops, meetups and donation drives in Nagpur. Come alone, with friends or with family."
+    },
+    "ORG-021": {
+      "title": "The Girls Club: women's community in Nagpur",
+      "summary": "A women-only community in Nagpur for social gatherings, creative workshops, wellness activities and networking."
+    },
+    "ORG-022": {
+      "title": "Swapbook Nagpur: monthly book swap meetups",
+      "summary": "A book swap community in Nagpur with one rule: pitch your book before you swap it. Running for ten years, with over 1,000 readers."
+    },
+    "ORG-023": {
+      "title": "Fireblaze AI School: free AI and tech events in Nagpur",
+      "summary": "Free AI and tech sessions in Nagpur for students and beginners, from a school that has taught data science and AI since 2017."
+    },
+    "ORG-024": {
+      "title": "Kommune Nagpur: open stage for performing artists",
+      "summary": "The Nagpur chapter of Kommune India, giving new poets and performing artists a stage."
+    },
+    "ORG-025": {
+      "title": "School of Indian Leaders: mindset workshops in Nagpur",
+      "summary": "Interactive, in-person workshops in Nagpur on attention, belief and changing old patterns, with guided discussion and journaling."
+    },
+    "ORG-026": {
+      "title": "art.ardor: art studio and workshops in Nagpur",
+      "summary": "An art studio in Nagpur for people who want to make art or buy it, beginners and children included."
+    },
+    "ORG-027": {
+      "title": "OpenCircle: games and coffee meetups in Nagpur",
+      "summary": "Relaxed offline hangouts in Nagpur with cafe games, coffee nights and group activities. Easy to join alone."
+    },
+    "ORG-028": {
+      "title": "Reading Rabbits Library: children's library in Nagpur",
+      "summary": "A children's library in Nagpur for ages 0 to 16, with book clubs, bookish events and workshops for children and parents."
+    }
+  }
+}
