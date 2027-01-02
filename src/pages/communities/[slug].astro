@@ -156,8 +156,9 @@ const nextPrice = nextMeetup ? meetupPrice(nextMeetup, today) : '';
   jsonLd={[organization, breadcrumb]}
   actions
 >
+  <div class:list={['community-profile', photos.cover && 'community-profile--cover']}>
   {photos.cover && (
-    <div class="community-cover" slot="before-band">
+    <div class="community-cover">
       <img src={photos.cover.src} alt={coverAlt} width={photos.cover.width} height={photos.cover.height} />
     </div>
   )}
@@ -181,6 +182,7 @@ const nextPrice = nextMeetup ? meetupPrice(nextMeetup, today) : '';
     {tagline && <p class="org-band__tagline">{tagline}</p>}
   </PageBand>
   <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+    <div class="community-lead">
     <section class="community-next" data-community-next data-timezone={city.timezone} data-schedule={schedule}>
       <script is:inline type="application/json" data-community-meetups set:html={meetupJson}></script>
       <div data-community-next-live>
@@ -245,6 +247,7 @@ const nextPrice = nextMeetup ? meetupPrice(nextMeetup, today) : '';
           Coming soon. Meanwhile, follow our <a class="text-ink underline" href={city.whatsapp_channel_url}>WhatsApp channel</a>.
         </p>
       </noscript>
+    </div>
     </div>
     {facts.length > 0 && (
       <dl class="org-facts">
@@ -328,6 +331,7 @@ const nextPrice = nextMeetup ? meetupPrice(nextMeetup, today) : '';
       </div>
     </div>
   </main>
+  </div>
 </Page>
 
 <script>
